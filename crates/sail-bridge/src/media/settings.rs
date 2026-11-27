@@ -134,6 +134,9 @@ pub struct MediaStateFile {
     /// The last forwarded port pushed into qBittorrent.
     #[serde(default)]
     pub forwarded_port: Option<i32>,
+    /// Whether the guard has bound qBittorrent to `tun0` on this install.
+    #[serde(default)]
+    pub interface_bound: bool,
 }
 
 /// Load `state.json`; a missing or unreadable file is a fresh state.

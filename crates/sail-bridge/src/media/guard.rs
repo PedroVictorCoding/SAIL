@@ -71,6 +71,19 @@ impl Guard {
             qbt.start(&hashes).await?;
         }
 
+        // L2: bind qBittorrent to tun0 once, as soon as the tunnel is green. The
+        // network namespace alone is not enough for the hard rule.
+        let bound = {
+            let guard = lock(state)?;
+            guard.interface_bound
+        };
+        if !bound {
+            qbt.set_interface().await?;
+            let mut guard = lock(state)?;
+            guard.interface_bound = true;
+            save(paths, &guard)?;
+        }
+
         if let Some(port) = vpn.port_forwarded {
             let changed = {
                 let guard = lock(state)?;
