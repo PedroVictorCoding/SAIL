@@ -374,3 +374,62 @@ pub struct JellyfinConnectRequest {
 pub fn now_rfc3339() -> String {
     chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
 }
+
+pub mod guard;
+pub mod indexer;
+pub mod jellyfin;
+pub mod playback;
+pub mod qbittorrent;
+pub mod service;
+pub mod settings;
+pub mod vpn;
+
+pub use guard::Guard;
+pub use indexer::{Indexer, X1337Indexer, parse_size};
+pub use jellyfin::{JellyfinClient, PlaybackPlan};
+pub use playback::{Ticket, TicketStore, hls_prefix, rewrite_hls};
+pub use qbittorrent::QbittorrentClient;
+pub use service::MediaService;
+pub use settings::{MediaPaths, MediaSettings, MediaStateFile};
+pub use vpn::GluetunClient;
+
+/// An error from an adapter or the service, mapped to the contract's codes.
+#[derive(Debug, thiserror::Error)]
+pub enum MediaError {
+    #[error("{0}")]
+    NotConfigured(String),
+    #[error("{0}")]
+    Unreachable(String),
+    #[error("{0}")]
+    Upstream(String),
+    #[error("not found")]
+    NotFound,
+    #[error("{0}")]
+    BadRequest(String),
+    #[error("the VPN is down")]
+    VpnDown,
+}
+
+impl MediaError {
+    pub fn code(&self) -> ErrorCode {
+        match self {
+            Self::NotConfigured(_) => ErrorCode::NotConfigured,
+            Self::Unreachable(_) => ErrorCode::Unreachable,
+            Self::Upstream(_) => ErrorCode::Upstream,
+            Self::NotFound => ErrorCode::NotFound,
+            Self::BadRequest(_) => ErrorCode::BadRequest,
+            Self::VpnDown => ErrorCode::VpnDown,
+        }
+    }
+
+    /// A client-safe sentence; never include a URL, token or upstream body.
+    pub fn detail(&self) -> Option<String> {
+        match self {
+            Self::NotFound | Self::VpnDown => None,
+            Self::NotConfigured(detail)
+            | Self::Unreachable(detail)
+            | Self::Upstream(detail)
+            | Self::BadRequest(detail) => Some(detail.clone()),
+        }
+    }
+}

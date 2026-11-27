@@ -28,7 +28,7 @@ fn json(name: &str) -> &'static str {
 }
 
 #[test]
-fn every_fixture_matches_the_contract() {
+fn media_every_fixture_matches_the_contract() {
     let ok: StatusResponse = serde_json::from_str(json("status_ok")).unwrap();
     assert_eq!(ok.jellyfin.state, HealthState::Ok);
     assert_eq!(ok.vpn.state, VpnStatus::Connected);
@@ -120,7 +120,7 @@ fn every_fixture_matches_the_contract() {
 }
 
 #[test]
-fn enums_are_plain_lowercase_strings() {
+fn media_enums_are_plain_lowercase_strings() {
     let download = Download {
         id: "h".into(),
         name: "A film".into(),
@@ -164,7 +164,7 @@ fn enums_are_plain_lowercase_strings() {
 }
 
 #[test]
-fn fixtures_and_images_hold_no_secrets() {
+fn media_fixtures_and_images_hold_no_secrets() {
     for name in [
         "status_ok",
         "status_first_run",

@@ -30,6 +30,7 @@ pub mod learn_http;
 pub mod learn_pdf;
 pub mod live_context;
 pub mod market_http;
+pub mod media_http;
 pub mod memory_http;
 pub mod memory_profile;
 pub mod mesh_http;
