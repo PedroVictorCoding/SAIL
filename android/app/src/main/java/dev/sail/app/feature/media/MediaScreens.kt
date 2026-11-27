@@ -83,9 +83,13 @@ fun MediaScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     var controller by remember { mutableStateOf<MediaController?>(null) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var connectionAttempt by remember { mutableIntStateOf(0) }
+    var connectionFailed by remember { mutableStateOf(false) }
+    var playbackFailed by remember { mutableStateOf(false) }
     var playing by rememberSaveable { mutableStateOf(false) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    DisposableEffect(context) {
+    DisposableEffect(context, connectionAttempt) {
+        connectionFailed = false
         val future =
             MediaController.Builder(
                     context,
@@ -94,13 +98,30 @@ fun MediaScreen(onBack: () -> Unit) {
                 .buildAsync()
         var disposed = false
         future.addListener(
-            { if (!disposed) controller = runCatching { future.get() }.getOrNull() },
+            {
+                if (!disposed) {
+                    controller = runCatching { future.get() }.getOrNull()
+                    connectionFailed = controller == null
+                }
+            },
             ContextCompat.getMainExecutor(context),
         )
         onDispose {
             disposed = true
             MediaController.releaseFuture(future)
         }
+    }
+    DisposableEffect(controller) {
+        val current = controller
+        playbackFailed = current?.playerError != null
+        val listener =
+            object : Player.Listener {
+                override fun onPlayerErrorChanged(error: PlaybackException?) {
+                    playbackFailed = error != null
+                }
+            }
+        current?.addListener(listener)
+        onDispose { current?.removeListener(listener) }
     }
     LaunchedEffect(state.tab, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -141,6 +162,17 @@ fun MediaScreen(onBack: () -> Unit) {
             Surface(Modifier.fillMaxSize()) {
                 Column(Modifier.fillMaxSize().systemBarsPadding()) {
                     TextButton(onClick = ::leavePlayer) { Text("Close player") }
+                    if (playbackFailed) {
+                        Text("This video could not be played.")
+                        TextButton(
+                            onClick = {
+                                controller?.prepare()
+                                controller?.play()
+                            }
+                        ) {
+                            Text("Retry")
+                        }
+                    }
                     AndroidView(
                         factory = { PlayerView(it) },
                         update = { it.player = controller },
@@ -189,6 +221,10 @@ fun MediaScreen(onBack: () -> Unit) {
                     label = { Text(tab) },
                 )
             }
+        }
+        if (connectionFailed) {
+            Text("SAIL could not connect to the media player.")
+            TextButton(onClick = { connectionAttempt++ }) { Text("Retry player") }
         }
         if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         state.error?.let {
