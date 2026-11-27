@@ -5,7 +5,9 @@
   background: var(--sail-base);
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0 auto;
@@ -14,11 +16,13 @@ body {
   padding: env(safe-area-inset-top) clamp(1rem, 4vw, 4rem) env(safe-area-inset-bottom);
 }
 
-header, nav, .actions {
+header,
+nav,
+.actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: .6rem;
+  gap: 0.6rem;
 }
 
 header {
@@ -28,7 +32,7 @@ header {
 
 .brand {
   font-weight: 700;
-  letter-spacing: .12em;
+  letter-spacing: 0.12em;
 }
 
 h1 {
@@ -38,26 +42,34 @@ h1 {
 
 #vpn {
   margin-inline-start: auto;
-  padding: .35rem .75rem;
+  padding: 0.35rem 0.75rem;
   border: 1px solid currentColor;
   border-radius: 2rem;
-  font-size: .82rem;
+  font-size: 0.82rem;
 }
 
-#vpn[data-state="connected"] { color: #a7e8bd; }
-#vpn[data-state="down"] { color: #ffb4a8; }
+#vpn[data-state='connected'] {
+  color: #a7e8bd;
+}
+#vpn[data-state='down'] {
+  color: #ffb4a8;
+}
 
 nav {
   width: 100%;
-  gap: .15rem;
+  gap: 0.15rem;
 }
 
-a, button, select, input {
+a,
+button,
+select,
+input {
   font: inherit;
   color: inherit;
 }
 
-a, button {
+a,
+button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -65,31 +77,287 @@ a, button {
   text-decoration: none;
 }
 
-nav a, button, select, input {
+nav a,
+button,
+select,
+input {
   border: 1px solid transparent;
-  border-radius: .75rem;
-  padding: .55rem .85rem;
+  border-radius: 0.75rem;
+  padding: 0.55rem 0.85rem;
 }
 
-nav a, button { transition: background 180ms ease; }
-nav a[aria-current], button, input, select { background: var(--sail-glass-fill, #232731); }
-nav a[aria-current] { border-color: currentColor; }
-button { cursor: pointer; }
-button:disabled { cursor: default; opacity: .65; }
+nav a,
+button {
+  transition: background 180ms ease;
+}
+nav a[aria-current],
+button,
+input,
+select {
+  background: var(--sail-glass-fill, #232731);
+}
+nav a[aria-current] {
+  border-color: currentColor;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
 
 :focus-visible {
   outline: 2px solid var(--sail-focus-ring, #ffd69f);
   outline-offset: 2px;
 }
 
-main { padding: 1rem 0 3rem; }
+main {
+  padding: 1rem 0 3rem;
+}
 
 @media (max-width: 520px) {
-  nav { justify-content: space-between; }
-  nav a { padding-inline: .4rem; }
-  #vpn { margin-inline-start: 0; }
+  nav {
+    justify-content: space-between;
+  }
+  nav a {
+    padding-inline: 0.4rem;
+  }
+  header {
+    gap: 0.35rem;
+  }
+  header > button {
+    margin-inline-start: auto;
+  }
+  #vpn {
+    order: 1;
+  }
+  nav {
+    order: 2;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+h2,
+h3,
+p {
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: clamp(1.5rem, 4vw, 2.6rem);
+}
+h3 {
+  margin-block: 1.6rem 0.75rem;
+}
+small,
+.download p {
+  color: var(--sail-text-muted);
+}
+[hidden] {
+  display: none !important;
+}
+
+.grid,
+.shelf {
+  display: grid;
+  gap: clamp(0.65rem, 2vw, 1.25rem);
+  margin-block: 1rem;
+}
+
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(40%, 9rem), 1fr));
+}
+
+.shelf {
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(7.5rem, 15vw, 13rem);
+  overflow-x: auto;
+  padding: 0.3rem;
+}
+
+.poster {
+  display: grid;
+  align-content: start;
+  justify-content: stretch;
+  gap: 0.25rem;
+  min-width: 0;
+  text-align: start;
+}
+
+.poster-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--sail-radius-control);
+  background: var(--sail-surface-raised);
+}
+
+.cover,
+.backdrop {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+progress {
+  display: block;
+  width: 100%;
+  height: 0.4rem;
+  border: 0;
+  accent-color: var(--sail-focus-ring);
+}
+
+.poster progress {
+  position: absolute;
+  bottom: 0;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(18rem, 34vw, 31rem);
+  border-radius: var(--sail-radius-card);
+  overflow: hidden;
+  background: var(--sail-surface);
+}
+
+.hero .backdrop,
+.hero::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.hero::after {
+  content: '';
+  background: linear-gradient(0deg, #0a0c10 2%, rgb(10 12 16 / 0.78) 43%, transparent);
+}
+
+.hero-copy {
+  padding: clamp(1rem, 3vw, 3rem);
+}
+.hero-copy h2 {
+  margin: 0.4rem 0;
+}
+.hero-copy p {
+  max-width: 57ch;
+}
+.hero a,
+.download a {
+  text-decoration: underline;
+}
+
+.download,
+.episode,
+dialog {
+  background: var(--sail-surface);
+  border: 1px solid var(--sail-glass-border);
+  border-radius: var(--sail-radius-card);
+  padding: 1.2rem;
+  margin-block: 0.75rem;
+}
+
+.download h3 {
+  margin: 0.35rem 0 0.75rem;
+}
+.episode {
+  display: grid;
+  justify-content: stretch;
+}
+input,
+select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+}
+dialog {
+  margin: auto;
+  max-width: calc(100% - 2rem);
+  color: inherit;
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.78);
+}
+dialog label {
+  display: grid;
+  margin-block: 0.8rem;
+  gap: 0.3rem;
+}
+
+.player {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--player-light, black) 24%, black),
+    black
+  );
+}
+
+.player video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.controls {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 1rem max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.93) 12%);
+  transition: opacity 180ms;
+}
+
+.controls input[aria-label='Playback position'] {
+  flex-basis: 100%;
+}
+.controls input[aria-label='Volume'] {
+  width: 6rem;
+}
+.controls p:empty {
+  display: none;
+}
+.player.idle .controls {
+  opacity: 0;
+}
+.skeleton {
+  min-height: 18rem;
+  border-radius: var(--sail-radius-card);
+  padding: 1.25rem;
+  background: var(--sail-glass-fill);
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .controls,
+  .hero-copy {
+    background: var(--sail-surface);
+  }
+}
+
+.seasons {
+  margin-block: 1rem;
+}
+.seasons [aria-selected='true'] {
+  border-color: currentColor;
+}
+.hero-copy .actions > button:first-child {
+  background: var(--sail-text);
+  color: var(--sail-base);
+  font-weight: 650;
 }

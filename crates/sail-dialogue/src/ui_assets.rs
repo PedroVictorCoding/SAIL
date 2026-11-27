@@ -100,6 +100,7 @@ assets![
     ("/reader.js", "web/reader.js", JS),
     ("/reader.css", "web/reader.css", CSS),
     ("/reader-audio.js", "web/reader-audio.js", JS),
+    ("/vendor/hls/hls.js", "web/vendor/hls/hls.js", JS),
     ("/media", "web/media.html", HTML),
     ("/media.js", "web/media.js", JS),
     ("/media.css", "web/media.css", CSS),
