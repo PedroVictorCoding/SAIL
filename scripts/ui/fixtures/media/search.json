@@ -1,0 +1,78 @@
+{
+  "results": [
+    {
+      "id": "1337x:torrent:1001",
+      "title": "Big Buck Bunny 2008 1080p BluRay x264",
+      "size_bytes": 1503238554,
+      "seeders": 214,
+      "leechers": 18,
+      "uploaded": "2024-03-12",
+      "category": "Movies"
+    },
+    {
+      "id": "1337x:torrent:1002",
+      "title": "Big Buck Bunny 2008 2160p WEB-DL",
+      "size_bytes": 4724464025,
+      "seeders": 96,
+      "leechers": 7,
+      "uploaded": "2024-06-01",
+      "category": "Movies"
+    },
+    {
+      "id": "1337x:torrent:1003",
+      "title": "Sintel 2010 1080p BluRay",
+      "size_bytes": 1073741824,
+      "seeders": 141,
+      "leechers": 11,
+      "uploaded": "2023-11-08",
+      "category": "Movies"
+    },
+    {
+      "id": "1337x:torrent:1004",
+      "title": "Tears of Steel 2012 1080p",
+      "size_bytes": 1073741824,
+      "seeders": 87,
+      "leechers": 9,
+      "uploaded": "2024-01-19",
+      "category": "Movies"
+    },
+    {
+      "id": "1337x:torrent:1005",
+      "title": "Elephants Dream 2006 720p",
+      "size_bytes": 734003200,
+      "seeders": 64,
+      "leechers": 3,
+      "uploaded": "2022-09-30",
+      "category": "Movies"
+    },
+    {
+      "id": "1337x:torrent:1006",
+      "title": "Cosmos Laundromat 2015 1080p",
+      "size_bytes": 912680550,
+      "seeders": 58,
+      "leechers": 5,
+      "uploaded": "2024-04-22",
+      "category": "Movies"
+    },
+    {
+      "id": "1337x:torrent:1007",
+      "title": "Spring 2019 1080p",
+      "size_bytes": 845152256,
+      "seeders": 49,
+      "leechers": 2,
+      "uploaded": "2024-07-14",
+      "category": "Movies"
+    },
+    {
+      "id": "1337x:torrent:1008",
+      "title": "The Workshop S01 1080p",
+      "size_bytes": 6442450944,
+      "seeders": 33,
+      "leechers": 4,
+      "uploaded": "2024-08-03",
+      "category": "TV"
+    }
+  ],
+  "source": "1337x",
+  "took_ms": 412
+}
