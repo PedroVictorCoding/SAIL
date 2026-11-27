@@ -1,0 +1,95 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: var(--sail-text);
+  background: var(--sail-base);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 96rem;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) clamp(1rem, 4vw, 4rem) env(safe-area-inset-bottom);
+}
+
+header, nav, .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+
+header {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--sail-glass-border);
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+h1 {
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  margin: 0;
+}
+
+#vpn {
+  margin-inline-start: auto;
+  padding: .35rem .75rem;
+  border: 1px solid currentColor;
+  border-radius: 2rem;
+  font-size: .82rem;
+}
+
+#vpn[data-state="connected"] { color: #a7e8bd; }
+#vpn[data-state="down"] { color: #ffb4a8; }
+
+nav {
+  width: 100%;
+  gap: .15rem;
+}
+
+a, button, select, input {
+  font: inherit;
+  color: inherit;
+}
+
+a, button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+nav a, button, select, input {
+  border: 1px solid transparent;
+  border-radius: .75rem;
+  padding: .55rem .85rem;
+}
+
+nav a, button { transition: background 180ms ease; }
+nav a[aria-current], button, input, select { background: var(--sail-glass-fill, #232731); }
+nav a[aria-current] { border-color: currentColor; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .65; }
+
+:focus-visible {
+  outline: 2px solid var(--sail-focus-ring, #ffd69f);
+  outline-offset: 2px;
+}
+
+main { padding: 1rem 0 3rem; }
+
+@media (max-width: 520px) {
+  nav { justify-content: space-between; }
+  nav a { padding-inline: .4rem; }
+  #vpn { margin-inline-start: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
