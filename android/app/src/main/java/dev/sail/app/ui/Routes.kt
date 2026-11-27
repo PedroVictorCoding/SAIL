@@ -13,6 +13,7 @@ object Routes {
     const val REVIEW = "arena/review"
     const val WORKSPACE = "workspace"
     const val LIBRARY = "library"
+    const val MEDIA = "library/media"
     const val BOOK = "library/book/{bookId}"
     /** The e-reader. `section` is optional: absent resumes at the saved position. */
     const val READ = "library/read/{bookId}?section={section}"

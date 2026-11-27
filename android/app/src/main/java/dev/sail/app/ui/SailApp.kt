@@ -190,8 +190,12 @@ private fun SailNavHost(nav: NavHostController, start: String) {
         composable(Routes.WORKSPACE) {
             WorkspaceScreen()
         }
+        composable(Routes.MEDIA) {
+            dev.sail.app.feature.media.MediaScreen(onBack = { nav.popBackStack() })
+        }
         composable(Routes.LIBRARY) {
             LibraryScreen(
+                onOpenMedia = { nav.navigate(Routes.MEDIA) },
                 onOpenBook = { nav.navigate(Routes.book(it)) },
                 onReadBook = { nav.navigate(Routes.read(it)) },
             )
