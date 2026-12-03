@@ -367,27 +367,41 @@ impl MediaService {
         if !crate::media::Guard::is_green(&vpn) {
             return Err(MediaError::VpnDown);
         }
-        let indexer = self.indexer()?;
-        let result = indexer
-            .cached(&request.result_id)
-            .ok_or(MediaError::NotFound)?;
-        let magnet = indexer.magnet(&request.result_id).await?;
+        // The owner either pressed Download on a search result or pasted a magnet.
+        let (magnet, hash, name, size_bytes) =
+            match (request.result_id.as_deref(), request.magnet.as_deref()) {
+                (Some(result_id), None) => {
+                    let indexer = self.indexer()?;
+                    let result = indexer.cached(result_id).ok_or(MediaError::NotFound)?;
+                    let magnet = indexer.magnet(result_id).await?;
+                    let hash = result_id
+                        .strip_prefix("1337x:")
+                        .unwrap_or(result_id)
+                        .to_owned();
+                    (magnet, hash, result.title, result.size_bytes.unwrap_or(0))
+                }
+                (None, Some(pasted)) => {
+                    let parsed = crate::media::parse_magnet(pasted)?;
+                    let name = parsed.name.unwrap_or_else(|| "Magnet link".to_owned());
+                    (parsed.uri, parsed.hash, name, 0)
+                }
+                _ => {
+                    return Err(MediaError::BadRequest(
+                        "Send either a search result or a magnet link.".into(),
+                    ));
+                }
+            };
         let settings = self.settings_state();
         self.qbittorrent()?
             .add(&magnet, request.kind, request.show.as_deref(), &settings)
             .await?;
-        let hash = request
-            .result_id
-            .strip_prefix("1337x:")
-            .unwrap_or(&request.result_id)
-            .to_owned();
         Ok(Download {
             id: hash,
-            name: result.title,
+            name,
             kind: request.kind,
             state: DownloadState::Queued,
             progress: 0.0,
-            size_bytes: result.size_bytes.unwrap_or(0),
+            size_bytes,
             down_bps: 0,
             up_bps: 0,
             eta_s: None,

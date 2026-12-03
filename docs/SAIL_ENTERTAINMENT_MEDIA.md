@@ -7,7 +7,7 @@
 A home cinema inside SAIL Entertainment:
 
 - **Library and player.** The owner's Jellyfin library, with posters, seasons, audio and subtitle tracks. It plays in the web page (direct file or HLS via the vendored `hls.js`) and in the Android app (Media3, with background audio). Resume position is stored in Jellyfin, so playback continues on any device, Jellyfin's own apps included.
-- **Owner-directed downloads.** The owner searches a pinned 1337x indexer ([dhimanparas20/1337x-API](https://github.com/dhimanparas20/1337x-API)) from the **Get** view and presses **Download**. qBittorrent fetches the file into the library and SAIL links it to the new Jellyfin item (**Watch now**).
+- **Owner-directed downloads.** The owner searches a pinned 1337x indexer ([dhimanparas20/1337x-API](https://github.com/dhimanparas20/1337x-API)) from the **Get** view and presses **Download**, or pastes a magnet link they already have and presses **Add magnet**. qBittorrent fetches the file into the library and SAIL links it to the new Jellyfin item (**Watch now**).
 - **VPN-only.** Downloads only ever leave the host through a ProtonVPN WireGuard tunnel (gluetun), enforced by three independent layers (§3).
 
 ## 2. Boundaries
@@ -55,7 +55,7 @@ Android Media3  ─┼─▶ SAIL /api/media ─────┤ gluetun (ProtonV
 | `GET /status` | Jellyfin, downloader, indexer health and VPN state |
 | `GET /library`, `/continue`, `/recent`, `/items/:id`, `/images/:id` | Browse the library |
 | `POST /items/:id/play`, `/sessions/:s/progress`, `/sessions/:s/stop`, `/items/:id/played` | Play and report position |
-| `GET /search`, `POST /downloads`, `GET /downloads`, pause / resume / delete | Owner-directed downloads |
+| `GET /search`, `POST /downloads`, `GET /downloads`, pause / resume / delete | Owner-directed downloads. `POST /downloads` takes either `result_id` (a search result) or `magnet` (a pasted `magnet:?xt=urn:btih:` link, hex or base32); both go through the same VPN guard. |
 | `GET/PUT /settings`, `POST /settings/jellyfin` | Seeding limits and the Jellyfin connection |
 
 ## 6. Owner setup

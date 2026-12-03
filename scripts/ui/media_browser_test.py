@@ -164,6 +164,18 @@ def exercise(page, backend, shots, width, height):
     assert any(data.get("show") == "Big Buck Bunny" and data["kind"] == "tv"
                for verb, path, data in backend.calls if verb == "POST" and path == "/downloads")
     snap("downloads")
+    # A pasted magnet: the page refuses a non-magnet, then sends a real one as-is.
+    magnet = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Sintel"
+    page.get_by_role("link", name="Get", exact=True).click()
+    page.get_by_label("Paste a magnet link").fill("https://example.com/a.torrent")
+    page.get_by_role("button", name="Add magnet").click()
+    assert not any(data and "magnet" in data for verb, path, data in backend.calls if path == "/downloads")
+    page.get_by_label("Paste a magnet link").fill(magnet)
+    snap("get-magnet")
+    page.get_by_role("button", name="Add magnet").click()
+    expect(page.get_by_text("Watch now").first).to_be_visible()
+    assert any(data.get("magnet") == magnet and data["kind"] == "movie" and "result_id" not in data
+               for verb, path, data in backend.calls if verb == "POST" and path == "/downloads")
     page.get_by_role("button", name="Remove").first.click()
     expect(page.get_by_role("button", name="Keep files")).to_be_visible()
     page.get_by_role("button", name="Close", exact=True).click()
@@ -174,6 +186,7 @@ def exercise(page, backend, shots, width, height):
     page.get_by_role("searchbox").fill("Big Buck Bunny")
     page.get_by_role("button", name="Search", exact=True).click()
     expect(page.locator("[data-guarded]").first).to_be_disabled()
+    expect(page.get_by_role("button", name="Add magnet")).to_be_disabled()
     page.get_by_role("button", name="Settings").click()
     expect(page.get_by_label("Maximum active downloads")).to_be_visible()
     snap("settings")

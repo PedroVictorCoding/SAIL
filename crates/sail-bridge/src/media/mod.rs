@@ -330,7 +330,12 @@ pub struct SearchResponse {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AddDownloadRequest {
-    pub result_id: String,
+    /// A search result's id; exactly one of `result_id` and `magnet` is sent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub result_id: Option<String>,
+    /// A magnet link the owner pasted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub magnet: Option<String>,
     pub kind: DownloadKind,
     pub show: Option<String>,
 }
@@ -378,6 +383,7 @@ pub fn now_rfc3339() -> String {
 pub mod guard;
 pub mod indexer;
 pub mod jellyfin;
+pub mod magnet;
 pub mod playback;
 pub mod qbittorrent;
 pub mod service;
@@ -387,6 +393,7 @@ pub mod vpn;
 pub use guard::Guard;
 pub use indexer::{Indexer, X1337Indexer, parse_size};
 pub use jellyfin::{JellyfinClient, PlaybackPlan};
+pub use magnet::{Magnet, parse_magnet};
 pub use playback::{Ticket, TicketStore, hls_prefix, rewrite_hls};
 pub use qbittorrent::QbittorrentClient;
 pub use service::MediaService;

@@ -167,6 +167,16 @@ class MediaRepository(val api: SailApi) {
             },
         )
 
+    suspend fun addMagnet(magnet: String, kind: String, show: String) =
+        post(
+            "/downloads",
+            buildJsonObject {
+                put("magnet", magnet)
+                put("kind", kind)
+                if (kind == "tv") put("show", show)
+            },
+        )
+
     suspend fun change(id: String, verb: String) =
         post("/downloads/" + encode(id) + "/" + verb, buildJsonObject {})
 

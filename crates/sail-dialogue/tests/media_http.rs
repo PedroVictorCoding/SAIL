@@ -1022,3 +1022,68 @@ async fn media_errors_never_leak_secrets_or_upstream_urls() {
     let text = String::from_utf8_lossy(&body);
     assert!(!text.contains("wrong-key"), "{text}");
 }
+
+#[tokio::test]
+async fn media_pasted_magnet_is_guarded_validated_and_added() {
+    let h = harness().await;
+    let app = media_app(h.service());
+    let pasted = "magnet:?xt=urn:btih:AERUKZ4JVPG66AJDIVTYTK6N54ASGRLH&dn=Sintel+2010+1080p";
+    let add = |body: String| {
+        owner("POST", "/downloads")
+            .header("content-type", "application/json")
+            .body(Body::from(body))
+            .unwrap()
+    };
+
+    // VPN down: refused before anything reaches qBittorrent.
+    h.vpn.store(false, Ordering::SeqCst);
+    let (status, _, body) = send(
+        &app,
+        add(json!({"magnet": pasted, "kind": "movie"}).to_string()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(json(&body)["error"], "vpn_down");
+    h.vpn.store(true, Ordering::SeqCst);
+
+    // Not a magnet, or both sources at once: 400 with a plain detail.
+    for bad in [
+        json!({"magnet": "https://example.com/a.torrent", "kind": "movie"}),
+        json!({"magnet": pasted, "result_id": RESULT_ID, "kind": "movie"}),
+        json!({"kind": "movie"}),
+    ] {
+        let (status, _, body) = send(&app, add(bad.to_string())).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{bad}");
+        assert_eq!(json(&body)["error"], "bad_request");
+        assert!(!String::from_utf8_lossy(&body).contains("AERUKZ"));
+    }
+    assert_eq!(h.qbt.add.load(Ordering::SeqCst), 0);
+
+    // A valid paste: added as-is under the movie category, id is the hex hash.
+    let (status, _, body) = send(
+        &app,
+        add(json!({"magnet": pasted, "kind": "movie"}).to_string()),
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::CREATED,
+        "{}",
+        String::from_utf8_lossy(&body)
+    );
+    let download = &json(&body)["download"];
+    assert_eq!(download["id"], "0123456789abcdef0123456789abcdef01234567");
+    assert_eq!(download["name"], "Sintel 2010 1080p");
+    assert_eq!(h.qbt.add.load(Ordering::SeqCst), 1);
+    let sent = h.qbt.add_body.lock().unwrap().clone();
+    assert!(sent.contains(pasted));
+    assert!(sent.contains("/downloads/movies"));
+
+    // A show needs its name, exactly like a search result.
+    let (status, _, _) = send(
+        &app,
+        add(json!({"magnet": pasted, "kind": "tv"}).to_string()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+}
