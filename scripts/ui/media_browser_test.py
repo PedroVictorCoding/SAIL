@@ -41,6 +41,7 @@ class Backend:
         self.directory = directory
         self.data = {p.stem: json.loads(p.read_text()) for p in directory.glob("*.json")}
         self.status = "status_ok"
+        self.downloads_broken = False
         self.mode = "direct"
         self.calls = []
         self.mp4 = clip("mp4")
@@ -80,6 +81,8 @@ class Backend:
                 return route.fulfill(path=self.directory / asset, content_type="image/png")
             if name == "status":
                 name = self.status
+            if name == "downloads" and req.method == "GET" and self.downloads_broken:
+                return route.fulfill(status=502, json={"error": "upstream", "detail": "qBittorrent is unavailable."})
             if name == "downloads" and req.method == "GET" and self.status != "status_ok":
                 name = "downloads_guard_paused"
             if name.startswith("items/") and name.endswith("/play"):
@@ -112,6 +115,13 @@ def exercise(page, backend, shots, width, height):
     expect(page.get_by_text("Protected · Netherlands")).to_be_visible()
     expect(page.get_by_role("heading", name="Continue watching")).to_be_visible()
     snap("home")
+    # A broken downloader must not read as a VPN outage: polls keep failing, badge holds.
+    backend.downloads_broken = True
+    polls = sum(1 for _, p, _ in backend.calls if p == "/downloads")
+    page.wait_for_timeout(4500)
+    assert sum(1 for _, p, _ in backend.calls if p == "/downloads") > polls
+    expect(page.locator("#vpn")).to_have_text("Protected · Netherlands")
+    backend.downloads_broken = False
     for tab in ("Movies", "Shows"):
         page.get_by_role("link", name=tab, exact=True).click()
         page.reload()

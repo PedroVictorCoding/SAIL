@@ -178,7 +178,12 @@ fn qbittorrent(world: Arc<World>) -> Router {
     Router::new()
         .route(
             "/api/v2/auth/login",
-            post(|| async { ([(header::SET_COOKIE, "SID=e2e; Path=/")], "Ok.") }),
+            post(|| async {
+                (
+                    StatusCode::NO_CONTENT,
+                    [(header::SET_COOKIE, "QBT_SID_18090=e2e; HttpOnly; path=/")],
+                )
+            }),
         )
         .route("/api/v2/app/version", get(|| async { "v5.3.1" }))
         .route(
