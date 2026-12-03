@@ -79,7 +79,7 @@ import java.util.Locale
 
 /** Search, Books/Notes/Media tabs, Continue reading, Your library. */
 @Composable
-fun LibraryScreen(onOpenBook: (bookId: String) -> Unit, onReadBook: (bookId: String) -> Unit) {
+fun LibraryScreen(onOpenMedia: () -> Unit, onOpenBook: (bookId: String) -> Unit, onReadBook: (bookId: String) -> Unit) {
     val vm = sailViewModel { LibraryViewModel(LibraryRepository(it.api)) }
     val state by vm.state.collectAsStateWithLifecycle()
     val selectedTab = state.tab
@@ -109,6 +109,12 @@ fun LibraryScreen(onOpenBook: (bookId: String) -> Unit, onReadBook: (bookId: Str
                     onSelect = { index -> vm.setTab(LibraryTab.entries[index]) },
                     hue = Hue.Library,
                 )
+            }
+
+            if (selectedTab == LibraryTab.All || selectedTab == LibraryTab.Media) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    androidx.compose.material3.Button(onClick = onOpenMedia) { Text("Movies & TV") }
+                }
             }
 
             if (selectedTab == LibraryTab.Notes) {

@@ -1,0 +1,323 @@
+{
+  "items": [
+    {
+      "id": "ser-3",
+      "kind": "series",
+      "title": "Harbour Lights",
+      "year": 2019,
+      "overview": "Three families run a ferry service through one stormy summer.",
+      "runtime_s": 3000,
+      "genres": [
+        "Drama",
+        "Family"
+      ],
+      "rating": 7.6,
+      "poster": "/api/media/images/ser-3?type=poster&w=300",
+      "backdrop": "/api/media/images/ser-3?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-12T19:00:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "ser-2",
+      "kind": "series",
+      "title": "Night Shift",
+      "year": 2023,
+      "overview": "A small radio station keeps a port town company through the graveyard shift.",
+      "runtime_s": 2640,
+      "genres": [
+        "Drama"
+      ],
+      "rating": 8.0,
+      "poster": "/api/media/images/ser-2?type=poster&w=300",
+      "backdrop": "/api/media/images/ser-2?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-15T21:00:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "ser-1",
+      "kind": "series",
+      "title": "The Workshop",
+      "year": 2021,
+      "overview": "Six makers share a converted warehouse, a stubborn lathe and one deadline a week.",
+      "runtime_s": 2880,
+      "genres": [
+        "Documentary",
+        "Reality"
+      ],
+      "rating": 8.2,
+      "poster": "/api/media/images/ser-1?type=poster&w=300",
+      "backdrop": "/api/media/images/ser-1?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-18T09:00:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "mov-13",
+      "kind": "movie",
+      "title": "The Daily Dweebs",
+      "year": 2017,
+      "overview": "A tiny monster tries to fit a very large day into a very small town.",
+      "runtime_s": 120,
+      "genres": [
+        "Animation",
+        "Comedy"
+      ],
+      "rating": 6.4,
+      "poster": "/api/media/images/mov-13?type=poster&w=300",
+      "backdrop": "/api/media/images/mov-13?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-20T18:30:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "mov-12",
+      "kind": "movie",
+      "title": "Charge",
+      "year": 2022,
+      "overview": "A robot discovers the last working battery in a world of empty sockets.",
+      "runtime_s": 300,
+      "genres": [
+        "Animation",
+        "Science Fiction"
+      ],
+      "rating": 6.5,
+      "poster": "/api/media/images/mov-12?type=poster&w=300",
+      "backdrop": "/api/media/images/mov-12?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-20T18:30:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "mov-11",
+      "kind": "movie",
+      "title": "Wing It!",
+      "year": 2023,
+      "overview": "A grounded bird builds a flying machine from everything in the shed.",
+      "runtime_s": 210,
+      "genres": [
+        "Animation",
+        "Comedy"
+      ],
+      "rating": 6.8,
+      "poster": "/api/media/images/mov-11?type=poster&w=300",
+      "backdrop": "/api/media/images/mov-11?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-20T18:30:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "mov-10",
+      "kind": "movie",
+      "title": "Hero",
+      "year": 2018,
+      "overview": "A masked hero rehearses the rescue of a city that never watches.",
+      "runtime_s": 240,
+      "genres": [
+        "Animation",
+        "Action"
+      ],
+      "rating": 7.3,
+      "poster": "/api/media/images/mov-10?type=poster&w=300",
+      "backdrop": "/api/media/images/mov-10?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-20T18:30:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "mov-9",
+      "kind": "movie",
+      "title": "Coffee Run",
+      "year": 2020,
+      "overview": "A caffeine-fuelled dash through a city that will not slow down.",
+      "runtime_s": 240,
+      "genres": [
+        "Animation",
+        "Drama"
+      ],
+      "rating": 6.9,
+      "poster": "/api/media/images/mov-9?type=poster&w=300",
+      "backdrop": "/api/media/images/mov-9?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-20T18:30:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "mov-8",
+      "kind": "movie",
+      "title": "Caminandes: Llamigos",
+      "year": 2016,
+      "overview": "A llama and a penguin compete for the last berries in Patagonia.",
+      "runtime_s": 150,
+      "genres": [
+        "Animation",
+        "Comedy"
+      ],
+      "rating": 7.0,
+      "poster": "/api/media/images/mov-8?type=poster&w=300",
+      "backdrop": "/api/media/images/mov-8?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-20T18:30:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "mov-7",
+      "kind": "movie",
+      "title": "Agent 327: Operation Barbershop",
+      "year": 2017,
+      "overview": "A secret agent follows a lead into a barbershop that hides more than haircuts.",
+      "runtime_s": 233,
+      "genres": [
+        "Action",
+        "Comedy"
+      ],
+      "rating": 7.2,
+      "poster": "/api/media/images/mov-7?type=poster&w=300",
+      "backdrop": "/api/media/images/mov-7?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-20T18:30:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "mov-6",
+      "kind": "movie",
+      "title": "Spring",
+      "year": 2019,
+      "overview": "A shepherd girl and her dog face the ancient spirits that turn the seasons.",
+      "runtime_s": 534,
+      "genres": [
+        "Animation",
+        "Fantasy"
+      ],
+      "rating": 8.0,
+      "poster": "/api/media/images/mov-6?type=poster&w=300",
+      "backdrop": "/api/media/images/mov-6?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-20T18:30:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "mov-5",
+      "kind": "movie",
+      "title": "Cosmos Laundromat",
+      "year": 2015,
+      "overview": "A suicidal sheep is offered a fresh start on a thousand distant islands.",
+      "runtime_s": 720,
+      "genres": [
+        "Animation",
+        "Comedy"
+      ],
+      "rating": 7.4,
+      "poster": "/api/media/images/mov-5?type=poster&w=300",
+      "backdrop": "/api/media/images/mov-5?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-20T18:30:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "mov-4",
+      "kind": "movie",
+      "title": "Elephants Dream",
+      "year": 2006,
+      "overview": "Two men wander a strange mechanical world that keeps rebuilding itself.",
+      "runtime_s": 654,
+      "genres": [
+        "Animation",
+        "Surreal"
+      ],
+      "rating": 7.1,
+      "poster": "/api/media/images/mov-4?type=poster&w=300",
+      "backdrop": "/api/media/images/mov-4?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-20T18:30:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "mov-3",
+      "kind": "movie",
+      "title": "Tears of Steel",
+      "year": 2012,
+      "overview": "A team gathers in Amsterdam to undo a robot uprising by repairing a memory.",
+      "runtime_s": 734,
+      "genres": [
+        "Science Fiction",
+        "Drama"
+      ],
+      "rating": 6.6,
+      "poster": "/api/media/images/mov-3?type=poster&w=300",
+      "backdrop": "/api/media/images/mov-3?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-20T18:30:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "mov-2",
+      "kind": "movie",
+      "title": "Sintel",
+      "year": 2010,
+      "overview": "A lonely warrior crosses a frozen world to find the dragon she raised.",
+      "runtime_s": 888,
+      "genres": [
+        "Animation",
+        "Fantasy"
+      ],
+      "rating": 7.7,
+      "poster": "/api/media/images/mov-2?type=poster&w=300",
+      "backdrop": "/api/media/images/mov-2?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-20T18:30:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "mov-1",
+      "kind": "movie",
+      "title": "Big Buck Bunny",
+      "year": 2008,
+      "overview": "A giant rabbit takes revenge on three bullying rodents in a sunlit meadow.",
+      "runtime_s": 5400,
+      "genres": [
+        "Animation",
+        "Comedy"
+      ],
+      "rating": 8.1,
+      "poster": "/api/media/images/mov-1?type=poster&w=300",
+      "backdrop": "/api/media/images/mov-1?type=backdrop&w=1280",
+      "progress": null,
+      "added_at": "2026-11-20T18:30:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    }
+  ]
+}

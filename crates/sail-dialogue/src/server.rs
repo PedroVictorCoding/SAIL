@@ -383,6 +383,7 @@ pub async fn run_dialogue_server_with_plans(
     let capital_routes = capital_routes(authority(), &inference);
     let reader_routes = crate::reader_http::routes(authority(), services.clone());
     let music_routes = crate::music_http::routes(authority());
+    let media_routes = crate::media_http::routes(authority());
     let system_routes = crate::system_http::router(authority());
     let flow_routes = crate::flow_http::router(authority());
     let hermes_routes = crate::hermes_http::router(authority());
@@ -553,6 +554,7 @@ pub async fn run_dialogue_server_with_plans(
     if let Some(routes) = music_routes {
         app = app.nest_service("/api/music", routes);
     }
+    app = app.nest_service("/api/media", media_routes);
     if let Some(routes) = nightshift_routes {
         app = app.nest_service("/api/nightshift", routes);
     }

@@ -1,0 +1,73 @@
+{
+  "items": [
+    {
+      "id": "mov-2",
+      "kind": "movie",
+      "title": "Sintel",
+      "year": 2010,
+      "overview": "A lonely warrior crosses a frozen world to find the dragon she raised.",
+      "runtime_s": 888,
+      "genres": [
+        "Animation",
+        "Fantasy"
+      ],
+      "rating": 7.7,
+      "poster": "/api/media/images/mov-2?type=poster&w=300",
+      "backdrop": "/api/media/images/mov-2?type=backdrop&w=1280",
+      "progress": {
+        "position_s": 420,
+        "played": false
+      },
+      "added_at": "2026-11-20T18:30:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    },
+    {
+      "id": "ep-1-2",
+      "kind": "episode",
+      "title": "Measure Twice",
+      "year": 2021,
+      "overview": "The makers take on a job that is bigger than the bench.",
+      "runtime_s": 2880,
+      "genres": [
+        "Documentary",
+        "Reality"
+      ],
+      "rating": 7.9,
+      "poster": "/api/media/images/ep-1-2?type=poster&w=300",
+      "backdrop": "/api/media/images/ep-1-2?type=backdrop&w=1280",
+      "progress": {
+        "position_s": 300,
+        "played": false
+      },
+      "added_at": "2026-11-11T09:00:00Z",
+      "series_id": "ser-1",
+      "season": 1,
+      "episode": 2
+    },
+    {
+      "id": "mov-1",
+      "kind": "movie",
+      "title": "Big Buck Bunny",
+      "year": 2008,
+      "overview": "A giant rabbit takes revenge on three bullying rodents in a sunlit meadow.",
+      "runtime_s": 5400,
+      "genres": [
+        "Animation",
+        "Comedy"
+      ],
+      "rating": 8.1,
+      "poster": "/api/media/images/mov-1?type=poster&w=300",
+      "backdrop": "/api/media/images/mov-1?type=backdrop&w=1280",
+      "progress": {
+        "position_s": 2400,
+        "played": false
+      },
+      "added_at": "2026-11-20T18:30:00Z",
+      "series_id": null,
+      "season": null,
+      "episode": null
+    }
+  ]
+}

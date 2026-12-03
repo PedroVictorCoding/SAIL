@@ -1,0 +1,15 @@
+{
+  "session": "sess-hls-456",
+  "mode": "hls",
+  "url": "/api/media/hls/tkt-hls-456/master.m3u8",
+  "start_s": 0,
+  "duration_s": 5400,
+  "subtitles": [
+    {
+      "index": 3,
+      "label": "English (SDH)",
+      "lang": "eng",
+      "url": "/api/media/subs/tkt-hls-456/3.vtt"
+    }
+  ]
+}

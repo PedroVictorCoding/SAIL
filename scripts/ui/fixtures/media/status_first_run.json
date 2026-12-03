@@ -1,0 +1,22 @@
+{
+  "jellyfin": {
+    "state": "not_configured",
+    "detail": "Connect Jellyfin in Movies & TV settings."
+  },
+  "downloader": {
+    "state": "not_configured",
+    "detail": "Start the media stack with scripts/media-stack.sh up."
+  },
+  "indexer": {
+    "state": "not_configured",
+    "detail": "The indexer starts with the media stack."
+  },
+  "vpn": {
+    "state": "not_configured",
+    "public_ip": null,
+    "country": null,
+    "server": null,
+    "port_forwarded": null,
+    "checked_at": "2026-11-27T12:00:00Z"
+  }
+}

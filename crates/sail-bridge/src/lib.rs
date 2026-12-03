@@ -1,5 +1,6 @@
 pub mod aistudio;
 pub mod browser;
+pub mod media;
 pub mod music;
 pub mod reader;
 pub mod spotify;

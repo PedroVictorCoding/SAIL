@@ -14,7 +14,7 @@ Unify local-first music, video, media discovery and reading continuity.
 - authorized playback..
 
 ## 3. Ownership and non-goals
-Not a DRM bypass or unauthorized download engine; Bridge handles service adapters and Guardian scopes connected accounts.
+Owner-directed downloads only: no DRM bypass and no auto-grab (no RSS or self-downloading watchlists), and downloads leave the host only through the VPN. See [SAIL_ENTERTAINMENT_MEDIA.md](SAIL_ENTERTAINMENT_MEDIA.md). Bridge handles service adapters and Guardian scopes connected accounts.
 
 Avoid duplicating persistent state, permissions, agent orchestration, model hosting or navigation owned by another subsystem. This is a feature specification, not evidence of completed implementation.
 

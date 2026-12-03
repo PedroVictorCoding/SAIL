@@ -1,0 +1,21 @@
+{
+  "session": "sess-direct-123",
+  "mode": "direct",
+  "url": "/api/media/stream/tkt-direct-123",
+  "start_s": 2400,
+  "duration_s": 5400,
+  "subtitles": [
+    {
+      "index": 3,
+      "label": "English (SDH)",
+      "lang": "eng",
+      "url": "/api/media/subs/tkt-direct-123/3.vtt"
+    },
+    {
+      "index": 4,
+      "label": "Spanish",
+      "lang": "spa",
+      "url": "/api/media/subs/tkt-direct-123/4.vtt"
+    }
+  ]
+}

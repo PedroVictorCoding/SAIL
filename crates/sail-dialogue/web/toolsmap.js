@@ -1177,7 +1177,7 @@
   function showEntertainment() {
     if (!entertainmentHost.firstChild) {
       const tabs = el('nav', {class: 'tm-media-tabs', role: 'tablist', 'aria-label': 'Entertainment'});
-      const labels = {reader: 'Books', music: 'Music', movies: 'Movies'};
+      const labels = {reader: 'Books', music: 'Music', movies: 'Movies & TV'};
       entertainmentHost.append(el('span', {class: 'tm-sr', id: 'tmEntertainmentLabel', text: 'Entertainment'}), tabs);
       for (const id of MEDIA_TABS) {
         tabs.append(el('button', {type: 'button', class: 'tm-media-tab', role: 'tab', id: `tmMediaTab-${id}`,
@@ -1212,9 +1212,10 @@
               el('a', {class: 'tm-btn', href: '/music', target: '_blank', rel: 'noopener', text: 'Open the music player'})));
           }
         } else {
-          panel.tabIndex = 0;
-          panel.append(el('div', {class: 'tm-media-empty'}, el('h2', {text: labels[id]}),
-            el('p', {text: `${labels[id]} will be available in a later update.`})));
+          panel.append(el('iframe', {
+            class: 'tm-tracker-frame', src: '/media', title: 'Movies & TV',
+            loading: 'lazy', allow: 'autoplay; fullscreen',
+          }));
         }
         entertainmentHost.append(panel);
       }
