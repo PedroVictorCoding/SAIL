@@ -6,6 +6,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMPOSE_FILE="$HERE/../deploy/media/compose.yml"
 MEDIA_DIR="${SAIL_MEDIA_DIR:-/srv/sail-data/media}"
 COMPOSE=(docker compose -f "$COMPOSE_FILE")
+SECRETS="$MEDIA_DIR/secrets"
+CONTROL="http://127.0.0.1:18000"
 
 usage() {
     cat <<'EOF'
@@ -28,11 +30,55 @@ require_docker() {
     fi
 }
 
+# gluetun's inputs are generated from the owner's secrets so there is one source
+# of truth: secrets/protonvpn.key (WireGuard private key) and
+# secrets/gluetun-control.key (created here once). Everything stays 0600.
+prepare_secrets() {
+    local key="$SECRETS/protonvpn.key"
+    if [[ -d "$key" ]]; then
+        echo "$key is a directory (an old Docker bind mount created it)." >&2
+        echo "Remove it and save the WireGuard private key there as a file." >&2
+        exit 2
+    fi
+    if [[ ! -s "$key" ]]; then
+        echo "Missing $key: save the ProtonVPN WireGuard private key there (0600)." >&2
+        exit 2
+    fi
+    install -d -m 0700 "$SECRETS"
+    chmod 600 "$key"
+    (
+        umask 077
+        local control="$SECRETS/gluetun-control.key"
+        if [[ ! -s "$control" ]]; then
+            head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' >"$control"
+        fi
+        {
+            printf 'WIREGUARD_PRIVATE_KEY=%s\n' "$(tr -d '[:space:]' <"$key")"
+            if [[ -n "${SAIL_MEDIA_VPN_COUNTRY:-}" ]]; then
+                printf 'SERVER_COUNTRIES=%s\n' "$SAIL_MEDIA_VPN_COUNTRY"
+            fi
+        } >"$SECRETS/gluetun.env"
+        {
+            printf '[[roles]]\nname = "sail"\n'
+            printf 'routes = ["GET /v1/vpn/status", "GET /v1/publicip/ip", '
+            printf '"GET /v1/portforward", "GET /v1/openvpn/portforwarded"]\n'
+            printf 'auth = "apikey"\napikey = "%s"\n' "$(cat "$control")"
+        } >"$SECRETS/gluetun-auth.toml"
+    )
+}
+
+# GET a gluetun control route with SAIL's API key.
+control() {
+    curl -fsS --max-time "${2:-2}" \
+        -H "X-API-Key: $(cat "$SECRETS/gluetun-control.key" 2>/dev/null)" \
+        "$CONTROL$1"
+}
+
 wait_for_control() {
     local tries="${1:-30}"
     local i
     for ((i = 1; i <= tries; i++)); do
-        if curl -fsS --max-time 1 "http://127.0.0.1:18000/v1/vpn/status" >/dev/null 2>&1; then
+        if control /v1/vpn/status 1 >/dev/null 2>&1; then
             return 0
         fi
         sleep 1
@@ -74,12 +120,12 @@ vpn_up() {
 status() {
     "${COMPOSE[@]}" ps
     echo
-    if curl -fsS --max-time 2 "http://127.0.0.1:18000/v1/vpn/status" 2>/dev/null; then
+    if control /v1/vpn/status 2>/dev/null; then
         echo
     else
         echo "VPN control server: unreachable"
     fi
-    if curl -fsS --max-time 2 "http://127.0.0.1:18000/v1/publicip/ip" 2>/dev/null; then
+    if control /v1/publicip/ip 2>/dev/null; then
         echo
     else
         echo "Public IP: unavailable (VPN down or not configured)"
@@ -161,11 +207,11 @@ leak_test() {
 }
 
 case "${1:-}" in
-    up) require_docker; up ;;
+    up) require_docker; prepare_secrets; up ;;
     down) require_docker; "${COMPOSE[@]}" down ;;
     status) require_docker; status ;;
     vpn-down) require_docker; vpn_down ;;
-    vpn-up) require_docker; vpn_up ;;
+    vpn-up) require_docker; prepare_secrets; vpn_up ;;
     leak-test) require_docker; leak_test ;;
     -h | --help | "") usage ;;
     *) usage >&2; exit 2 ;;

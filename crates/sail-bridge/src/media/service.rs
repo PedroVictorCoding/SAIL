@@ -121,10 +121,25 @@ impl MediaService {
             .ok()
             .filter(|value| !value.trim().is_empty())
             .unwrap_or_else(|| DEFAULT_GLUETUN.to_owned());
-        let configured = paths.proton_key_file().is_file()
+        let proton_key = paths.proton_key_file();
+        if proton_key.is_dir() {
+            tracing::warn!(
+                path = %proton_key.display(),
+                "the ProtonVPN key path is a directory, not a file; replace it with the key file"
+            );
+        }
+        let configured = proton_key.is_file()
             || std::env::var("SAIL_MEDIA_VPN_CONFIGURED").is_ok_and(|value| value == "1");
+        let vpn_key = std::env::var("SAIL_MEDIA_VPN_KEY")
+            .ok()
+            .filter(|value| !value.trim().is_empty())
+            .or_else(|| paths.read_secret(&paths.gluetun_key_file()));
         let gluetun = configured
-            .then(|| crate::media::GluetunClient::new(&vpn_url, http.clone()).ok())
+            .then(|| {
+                crate::media::GluetunClient::new(&vpn_url, http.clone())
+                    .ok()
+                    .map(|client| client.with_api_key(vpn_key))
+            })
             .flatten();
 
         Self::build(paths, state, jellyfin, qbittorrent, indexer, gluetun)

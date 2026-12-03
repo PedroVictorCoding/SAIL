@@ -375,9 +375,20 @@ impl QbittorrentClient {
             .await
     }
 
+    /// Whether qBittorrent's network interface preference is the VPN tunnel.
+    pub async fn bound_to_tunnel(&self) -> Result<bool, MediaError> {
+        let preferences = self
+            .json(reqwest::Method::GET, "api/v2/app/preferences")
+            .await?;
+        Ok(preferences
+            .get("current_network_interface")
+            .and_then(Value::as_str)
+            == Some(TUNNEL_INTERFACE))
+    }
+
     pub async fn set_interface(&self) -> Result<(), MediaError> {
         let json = serde_json::json!({
-            "current_network_interface": "tun0",
+            "current_network_interface": TUNNEL_INTERFACE,
             "current_interface_address": "",
         })
         .to_string();
@@ -385,6 +396,9 @@ impl QbittorrentClient {
             .await
     }
 }
+
+/// gluetun's VPN interface; compose pins `VPN_INTERFACE=tun0` to match.
+const TUNNEL_INTERFACE: &str = "tun0";
 
 fn form(fields: &[(&str, &str)]) -> Vec<u8> {
     let mut pairs = url::form_urlencoded::Serializer::new(String::new());

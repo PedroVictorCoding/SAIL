@@ -23,6 +23,7 @@ use tower::ServiceExt;
 const TOKEN: &str = "media-owner-token-0123456789abcdef";
 const JF_KEY: &str = "fake-jf-key";
 const QBT_PASS: &str = "fake-qbt-pass";
+const VPN_KEY: &str = "fake-vpn-control-key";
 const MAGNET: &str = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567";
 const RESULT_ID: &str = "1337x:0123456789abcdef0123456789abcdef01234567";
 
@@ -41,6 +42,10 @@ struct QbtState {
     add_body: Mutex<String>,
     stopped: Mutex<Vec<String>>,
     started: Mutex<Vec<String>>,
+    /// qBittorrent's `current_network_interface` preference.
+    interface: Mutex<String>,
+    /// While set, `/torrents/start` answers 500 (a failing resume).
+    fail_start: AtomicBool,
 }
 
 fn jellyfin_app(state: Arc<JfState>) -> Router {
@@ -267,7 +272,8 @@ fn qbittorrent_app(state: Arc<QbtState>) -> Router {
         .route("/api/v2/torrents/stop", post(stop))
         .route("/api/v2/torrents/start", post(start))
         .route("/api/v2/torrents/delete", post(ok))
-        .route("/api/v2/app/setPreferences", post(ok))
+        .route("/api/v2/app/preferences", get(preferences))
+        .route("/api/v2/app/setPreferences", post(set_preferences))
         .with_state(state)
 }
 
@@ -323,6 +329,18 @@ async fn add(State(state): State<Arc<QbtState>>, body: Bytes) -> &'static str {
     "Ok."
 }
 
+async fn preferences(State(state): State<Arc<QbtState>>) -> Json<Value> {
+    Json(json!({"current_network_interface": state.interface.lock().unwrap().clone()}))
+}
+
+async fn set_preferences(State(state): State<Arc<QbtState>>, body: Bytes) -> &'static str {
+    let body = String::from_utf8_lossy(&body);
+    if body.contains("tun0") {
+        *state.interface.lock().unwrap() = "tun0".into();
+    }
+    "Ok."
+}
+
 async fn ok() -> &'static str {
     "Ok."
 }
@@ -336,20 +354,38 @@ async fn stop(State(state): State<Arc<QbtState>>, body: Bytes) -> &'static str {
     "Ok."
 }
 
-async fn start(State(state): State<Arc<QbtState>>, body: Bytes) -> &'static str {
+async fn start(State(state): State<Arc<QbtState>>, body: Bytes) -> Response {
+    if state.fail_start.load(Ordering::SeqCst) {
+        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+    }
     state
         .started
         .lock()
         .unwrap()
         .push(String::from_utf8_lossy(&body).into_owned());
-    "Ok."
+    "Ok.".into_response()
 }
 
+/// gluetun 3.41: every control route is private; without the API key it answers 404.
 fn gluetun_app(up: Arc<AtomicBool>) -> Router {
     Router::new()
         .route("/v1/vpn/status", get(move || vpn_status(up.clone())))
         .route("/v1/publicip/ip", get(public_ip))
-        .route("/v1/openvpn/portforwarded", get(port_forwarded))
+        .route("/v1/portforward", get(port_forwarded))
+        .layer(axum::middleware::from_fn(gluetun_auth))
+}
+
+async fn gluetun_auth(request: Request<Body>, next: axum::middleware::Next) -> Response {
+    let allowed = request
+        .headers()
+        .get("x-api-key")
+        .and_then(|value| value.to_str().ok())
+        == Some(VPN_KEY);
+    if allowed {
+        next.run(request).await
+    } else {
+        StatusCode::NOT_FOUND.into_response()
+    }
 }
 
 async fn vpn_status(up: Arc<AtomicBool>) -> Json<Value> {
@@ -451,7 +487,9 @@ impl Harness {
         )
         .unwrap();
         let indexer = Arc::new(X1337Indexer::new(&self.indexer, http.clone()).unwrap());
-        let gluetun = GluetunClient::new(&self.gluetun, http.clone()).unwrap();
+        let gluetun = GluetunClient::new(&self.gluetun, http.clone())
+            .unwrap()
+            .with_api_key(Some(VPN_KEY.into()));
         Arc::new(MediaService::with_parts(
             self.paths.clone(),
             Some(jellyfin),
@@ -844,6 +882,65 @@ async fn media_search_add_guard_and_persistence() {
     assert_eq!(started.len(), 1);
     assert!(started[0].contains("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
     assert!(!started[0].contains("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"));
+}
+
+#[tokio::test]
+async fn media_guard_keeps_its_set_when_resume_fails() {
+    let h = harness().await;
+    let service = h.service();
+
+    h.vpn.store(false, Ordering::SeqCst);
+    service.guard_tick().await.unwrap();
+    assert_eq!(h.qbt.stopped.lock().unwrap().len(), 1);
+
+    // The tunnel returns but qBittorrent refuses the start: the set must survive.
+    h.vpn.store(true, Ordering::SeqCst);
+    h.qbt.fail_start.store(true, Ordering::SeqCst);
+    assert!(service.guard_tick().await.is_err());
+    let state = sail_bridge::media::settings::load_state(&h.paths.state_file());
+    assert!(
+        state
+            .guard_paused
+            .contains("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+    );
+
+    // The next tick succeeds and only then clears the set.
+    h.qbt.fail_start.store(false, Ordering::SeqCst);
+    service.guard_tick().await.unwrap();
+    let started = h.qbt.started.lock().unwrap().clone();
+    assert_eq!(started.len(), 1);
+    assert!(started[0].contains("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
+    let state = sail_bridge::media::settings::load_state(&h.paths.state_file());
+    assert!(state.guard_paused.is_empty());
+}
+
+#[tokio::test]
+async fn media_guard_rebinds_a_reset_qbittorrent_to_the_tunnel() {
+    let h = harness().await;
+    let service = h.service();
+
+    service.guard_tick().await.unwrap();
+    assert_eq!(*h.qbt.interface.lock().unwrap(), "tun0");
+
+    // A wiped qBittorrent config forgets the binding; the next green tick restores it.
+    *h.qbt.interface.lock().unwrap() = String::new();
+    service.guard_tick().await.unwrap();
+    assert_eq!(*h.qbt.interface.lock().unwrap(), "tun0");
+}
+
+#[tokio::test]
+async fn media_vpn_without_the_control_key_is_down() {
+    let h = harness().await;
+    let http = reqwest::Client::new();
+    let keyless = GluetunClient::new(&h.gluetun, http.clone()).unwrap();
+    assert_eq!(
+        keyless.status().await.state,
+        sail_bridge::media::VpnStatus::Down
+    );
+    let keyed = keyless.with_api_key(Some(VPN_KEY.into()));
+    let state = keyed.status().await;
+    assert_eq!(state.state, sail_bridge::media::VpnStatus::Connected);
+    assert_eq!(state.port_forwarded, Some(51413));
 }
 
 #[tokio::test]

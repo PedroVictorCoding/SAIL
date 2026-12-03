@@ -55,6 +55,11 @@ impl MediaPaths {
         self.secrets_dir().join("protonvpn.key")
     }
 
+    /// The API key for gluetun's control server (`scripts/media-stack.sh up` writes it).
+    pub fn gluetun_key_file(&self) -> PathBuf {
+        self.secrets_dir().join("gluetun-control.key")
+    }
+
     /// Create the media root and a 0700 secrets directory.
     pub fn ensure(&self) -> io::Result<()> {
         fs::create_dir_all(&self.root)?;
@@ -134,9 +139,6 @@ pub struct MediaStateFile {
     /// The last forwarded port pushed into qBittorrent.
     #[serde(default)]
     pub forwarded_port: Option<i32>,
-    /// Whether the guard has bound qBittorrent to `tun0` on this install.
-    #[serde(default)]
-    pub interface_bound: bool,
 }
 
 /// Load `state.json`; a missing or unreadable file is a fresh state.

@@ -3,7 +3,7 @@
   "mode": "direct",
   "url": "/api/media/stream/tkt-direct-123",
   "start_s": 2400,
-  "duration_s": 596,
+  "duration_s": 5400,
   "subtitles": [
     {
       "index": 3,

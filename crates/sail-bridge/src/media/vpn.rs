@@ -2,6 +2,10 @@
 //!
 //! The guard only treats the tunnel as green when the control server says the VPN is
 //! running **and** it reports a public IP. A missing public IP is not "probably fine".
+//!
+//! gluetun ≥ 3.40 makes every control route private by default, so SAIL sends the API
+//! key from `secrets/gluetun-control.key` as `X-API-Key`. A refused request reads as
+//! `down`, never as green.
 use crate::media::{MediaError, VpnState, VpnStatus, now_rfc3339};
 use serde_json::Value;
 use url::Url;
@@ -11,20 +15,35 @@ use url::Url;
 pub struct GluetunClient {
     base: Url,
     http: reqwest::Client,
+    api_key: Option<String>,
 }
 
 impl GluetunClient {
     pub fn new(base: &str, http: reqwest::Client) -> Result<Self, MediaError> {
         let base = Url::parse(&format!("{}/", base.trim_end_matches('/')))
             .map_err(|_| MediaError::BadRequest("The VPN control URL is not valid.".into()))?;
-        Ok(Self { base, http })
+        Ok(Self {
+            base,
+            http,
+            api_key: None,
+        })
+    }
+
+    /// Authenticate control requests with gluetun's `apikey` role.
+    pub fn with_api_key(mut self, key: Option<String>) -> Self {
+        self.api_key = key.filter(|key| !key.trim().is_empty());
+        self
     }
 
     async fn get(&self, path: &str) -> Result<Value, MediaError> {
         let url = self.base.join(path.trim_start_matches('/')).map_err(|_| {
             MediaError::Upstream("The VPN control server returned a bad URL.".into())
         })?;
-        let response = self.http.get(url).send().await.map_err(|error| {
+        let mut request = self.http.get(url);
+        if let Some(key) = &self.api_key {
+            request = request.header("X-API-Key", key);
+        }
+        let response = request.send().await.map_err(|error| {
             if error.is_connect() || error.is_timeout() {
                 MediaError::Unreachable("The VPN control server did not answer.".into())
             } else {
@@ -85,7 +104,7 @@ impl GluetunClient {
             state.state = VpnStatus::Down;
         }
         if state.state == VpnStatus::Connected
-            && let Ok(port) = self.get("/v1/openvpn/portforwarded").await
+            && let Some(port) = self.forwarded_port().await
         {
             state.port_forwarded = port
                 .get("port")
@@ -94,5 +113,13 @@ impl GluetunClient {
                 .map(|port| port as i32);
         }
         state
+    }
+
+    /// `/v1/portforward` since gluetun 3.41; the old OpenVPN route is the fallback.
+    async fn forwarded_port(&self) -> Option<Value> {
+        match self.get("/v1/portforward").await {
+            Ok(value) => Some(value),
+            Err(_) => self.get("/v1/openvpn/portforwarded").await.ok(),
+        }
     }
 }

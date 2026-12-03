@@ -634,7 +634,7 @@ impl JellyfinClient {
                 &format!("/Users/{user}/Items"),
                 &[
                     ("Recursive", "true".to_owned()),
-                    ("SearchTerm", name.to_owned()),
+                    ("SearchTerm", search_title(name)),
                     ("IncludeItemTypes", "Movie,Series,Episode".to_owned()),
                     ("Limit", "1".to_owned()),
                     ("Fields", "SeriesId".to_owned()),
@@ -683,6 +683,68 @@ fn item_kind(value: &Value) -> Option<ItemKind> {
         "Episode" => Some(ItemKind::Episode),
         _ => None,
     }
+}
+
+/// Turn a release name into the title Jellyfin knows: separators become spaces and
+/// everything from the year, an `S01E02`/`S01` marker or a quality tag onwards is cut.
+/// `Big.Buck.Bunny.2008.1080p.BluRay.x264` → `Big Buck Bunny`.
+pub fn search_title(release: &str) -> String {
+    let spaced: String = release
+        .chars()
+        .map(|c| match c {
+            '.' | '_' | '[' | ']' | '(' | ')' => ' ',
+            other => other,
+        })
+        .collect();
+    let words: Vec<&str> = spaced.split_whitespace().collect();
+    // Cut at the first quality/season tag, or earlier at the last year before it
+    // (so `Blade Runner 2049 2017 2160p` keeps `2049` and `1917 2019` keeps `1917`).
+    let tag = words
+        .iter()
+        .enumerate()
+        .skip(1)
+        .find(|(_, word)| is_quality_or_season(word))
+        .map_or(words.len(), |(index, _)| index);
+    let cut = words[..tag]
+        .iter()
+        .enumerate()
+        .skip(1)
+        .filter(|(_, word)| is_year(word))
+        .map(|(index, _)| index)
+        .next_back()
+        .unwrap_or(tag);
+    let mut kept: Vec<&str> = words[..cut].to_vec();
+    while kept.last().is_some_and(|word| *word == "-") {
+        kept.pop();
+    }
+    let title = kept.join(" ");
+    if title.is_empty() {
+        release.trim().to_owned()
+    } else {
+        title
+    }
+}
+
+fn is_year(word: &str) -> bool {
+    word.len() == 4
+        && word.chars().all(|c| c.is_ascii_digit())
+        && (word.starts_with("19") || word.starts_with("20"))
+}
+
+fn is_quality_or_season(word: &str) -> bool {
+    let lower = word.to_ascii_lowercase();
+    let bytes = lower.as_bytes();
+    let season = bytes.len() >= 3
+        && bytes[0] == b's'
+        && bytes[1].is_ascii_digit()
+        && bytes[2].is_ascii_digit()
+        && lower[3..].chars().all(|c| c.is_ascii_digit() || c == 'e');
+    const TAGS: &[&str] = &[
+        "480p", "576p", "720p", "1080p", "1080i", "2160p", "4k", "uhd", "bluray", "blu-ray",
+        "brrip", "bdrip", "webrip", "web-dl", "webdl", "web", "hdtv", "dvdrip", "x264", "x265",
+        "h264", "h265", "hevc", "remux", "proper", "repack", "complete",
+    ];
+    season || TAGS.contains(&lower.as_str())
 }
 
 fn map_item(value: &Value) -> Option<Item> {
@@ -870,5 +932,27 @@ fn join_or(values: &[String], fallback: &str) -> String {
         fallback.to_owned()
     } else {
         values.join(",")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::search_title;
+
+    #[test]
+    fn release_names_become_library_titles() {
+        let cases = [
+            ("Big.Buck.Bunny.2008.1080p.BluRay.x264", "Big Buck Bunny"),
+            ("Big Buck Bunny 2008 1080p", "Big Buck Bunny"),
+            ("Sintel (2010) [1080p] [WEBRip]", "Sintel"),
+            ("The.Expanse.S02E05.720p.HDTV.x264", "The Expanse"),
+            ("Some Show S01 COMPLETE 1080p", "Some Show"),
+            ("Blade_Runner_2049_2017_2160p_UHD", "Blade Runner 2049"),
+            ("1917.2019.1080p", "1917"),
+            ("Tears of Steel", "Tears of Steel"),
+        ];
+        for (release, title) in cases {
+            assert_eq!(search_title(release), title, "{release}");
+        }
     }
 }

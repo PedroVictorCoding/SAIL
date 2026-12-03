@@ -3,7 +3,7 @@
   "mode": "hls",
   "url": "/api/media/hls/tkt-hls-456/master.m3u8",
   "start_s": 0,
-  "duration_s": 596,
+  "duration_s": 5400,
   "subtitles": [
     {
       "index": 3,

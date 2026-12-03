@@ -58,30 +58,24 @@ impl Guard {
             return Ok(GuardState::Paused);
         }
 
-        let hashes: Vec<String> = {
-            let mut guard = lock(state)?;
-            let hashes: Vec<String> = guard.guard_paused.iter().cloned().collect();
-            guard.guard_paused.clear();
-            save(paths, &guard)?;
-            hashes
-        };
+        let hashes: Vec<String> = lock(state)?.guard_paused.iter().cloned().collect();
         if !hashes.is_empty() {
             // Resume only the torrents this guard stopped. Owner-paused torrents are
-            // not in the set and stay paused.
+            // not in the set and stay paused. The set is cleared only after qBittorrent
+            // accepted the start, so a failed call is retried on the next tick.
             qbt.start(&hashes).await?;
+            let mut guard = lock(state)?;
+            for hash in &hashes {
+                guard.guard_paused.remove(hash);
+            }
+            save(paths, &guard)?;
         }
 
-        // L2: bind qBittorrent to tun0 once, as soon as the tunnel is green. The
-        // network namespace alone is not enough for the hard rule.
-        let bound = {
-            let guard = lock(state)?;
-            guard.interface_bound
-        };
-        if !bound {
+        // L2: qBittorrent must be bound to tun0. Read the live preference every green
+        // tick instead of remembering it, so a reset qBittorrent config is re-bound.
+        if !qbt.bound_to_tunnel().await? {
+            tracing::warn!("qBittorrent was not bound to tun0; binding it now");
             qbt.set_interface().await?;
-            let mut guard = lock(state)?;
-            guard.interface_bound = true;
-            save(paths, &guard)?;
         }
 
         if let Some(port) = vpn.port_forwarded {
