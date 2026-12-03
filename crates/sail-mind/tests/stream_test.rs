@@ -180,3 +180,30 @@ fn cpu_moe_setting_parses_strictly() {
         assert!(CpuMoe::parse(bad).is_err(), "{bad}");
     }
 }
+
+#[test]
+fn memory_flags_use_llama_cpp_load_mode() {
+    let args = |no_mmap, mlock| {
+        LocalModelConfig {
+            no_mmap,
+            mlock,
+            ..Default::default()
+        }
+        .launch_args(1)
+        .unwrap()
+    };
+    for (no_mmap, mlock, expected) in [
+        (false, true, Some("mmap+mlock")),
+        (true, false, Some("none")),
+        (true, true, Some("mlock")),
+        (false, false, None),
+    ] {
+        let launch = args(no_mmap, mlock);
+        assert!(!launch.iter().any(|a| a == "--mlock" || a == "--no-mmap"));
+        let mode = launch
+            .windows(2)
+            .find(|p| p[0] == "--load-mode")
+            .map(|p| p[1].clone());
+        assert_eq!(mode.as_deref(), expected, "no_mmap={no_mmap} mlock={mlock}");
+    }
+}
