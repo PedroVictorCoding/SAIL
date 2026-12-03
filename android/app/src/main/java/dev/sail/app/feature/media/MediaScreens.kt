@@ -492,6 +492,7 @@ private fun GetScreen(vm: MediaViewModel, state: MediaState) {
     var query by rememberSaveable { mutableStateOf("") }
     var kind by rememberSaveable { mutableStateOf("movie") }
     var show by rememberSaveable { mutableStateOf("") }
+    var magnet by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
     LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         item {
@@ -529,6 +530,34 @@ private fun GetScreen(vm: MediaViewModel, state: MediaState) {
         item {
             Button(onClick = { vm.search(query, kind) }, enabled = query.isNotBlank()) {
                 Text("Search")
+            }
+        }
+        // A magnet the owner already has: same category and show name, same VPN guard.
+        item {
+            OutlinedTextField(
+                magnet,
+                onValueChange = { magnet = it },
+                label = { Text("Paste a magnet link") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        item {
+            Button(
+                enabled =
+                    state.vpn.state == "connected" &&
+                        magnet.trim().startsWith("magnet:?", ignoreCase = true) &&
+                        (kind == "movie" || show.isNotBlank()),
+                onClick = {
+                    val link = magnet.trim()
+                    vm.run {
+                        vm.repo.addMagnet(link, kind, show)
+                        magnet = ""
+                        vm.open("Downloads")
+                    }
+                },
+            ) {
+                Text("Add magnet")
             }
         }
         if (state.hits.isEmpty()) item { Text("Only download what you have the right to.") }

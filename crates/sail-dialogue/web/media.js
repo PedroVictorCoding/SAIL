@@ -532,8 +532,46 @@ function getTitles(body) {
   };
   order.onchange = draw;
   form.append(query, kind, show, element('button', 'Search'), order);
+
+  // A magnet the owner already has: same category and show name as search, same
+  // VPN guard on the button.
+  const paste = element('form', null, 'actions magnet');
+  const magnet = input('Paste a magnet link');
+  magnet.required = true;
+  magnet.pattern = '\\s*[Mm][Aa][Gg][Nn][Ee][Tt]:\\?.+';
+  magnet.title = 'A link that starts with magnet:?';
+  magnet.autocomplete = 'off';
+  magnet.spellcheck = false;
+  const addMagnet = protectedAction('Add magnet', async () => {
+    if (!magnet.reportValidity()) return;
+    if (kind.value === 'tv' && !show.reportValidity()) return;
+    addMagnet.disabled = true;
+    try {
+      await request('/downloads', {
+        method: 'POST',
+        body: {
+          magnet: magnet.value.trim(),
+          kind: kind.value,
+          ...(show.hidden ? {} : {show: show.value.trim()}),
+        },
+      });
+      magnet.value = '';
+      location.hash = 'downloads';
+    } catch (error) {
+      if (error.message !== 'bad_request') throw error;
+      notice.textContent = 'SAIL could not use that magnet link. Check it and try again.';
+    } finally {
+      guardControl(addMagnet);
+    }
+  });
+  paste.onsubmit = (event) => {
+    event.preventDefault();
+    if (!addMagnet.disabled) addMagnet.click();
+  };
+  paste.append(magnet, addMagnet);
+
   empty();
-  body.replaceChildren(form, results);
+  body.replaceChildren(form, paste, results);
 }
 
 function sheet(title) {

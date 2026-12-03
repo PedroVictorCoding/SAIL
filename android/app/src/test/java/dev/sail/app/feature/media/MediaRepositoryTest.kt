@@ -53,6 +53,24 @@ class MediaRepositoryTest {
     }
 
     @Test
+    fun pastedMagnetIsSentAsMagnetNotResultId() = runTest {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(201).setBody("{}"))
+            val repo = MediaRepository(SailApi({ ServerConfig(server.url("/"), "owner") }))
+            val link = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Sintel"
+            repo.addMagnet(link, "tv", "Sintel")
+            val req = server.takeRequest()
+            assertEquals("/api/media/downloads", req.path)
+            assertEquals("POST", req.method)
+            val body = Json.parseToJsonElement(req.body.readUtf8()).jsonObject
+            assertEquals("\"$link\"", body["magnet"].toString())
+            assertEquals("\"tv\"", body["kind"].toString())
+            assertEquals("\"Sintel\"", body["show"].toString())
+            assertNull(body["result_id"])
+        }
+    }
+
+    @Test
     fun vpnAndResumeLabelsAreHumanReadable() {
         assertEquals("Protected · Netherlands", Vpn("connected", "Netherlands").label)
         assertEquals("VPN down — downloads paused", Vpn("down").label)
