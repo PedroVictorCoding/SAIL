@@ -65,6 +65,9 @@ prepare_secrets() {
             printf 'auth = "apikey"\napikey = "%s"\n' "$(cat "$control")"
         } >"$SECRETS/gluetun-auth.toml"
     )
+    # The media tree carries a default ACL, which overrides umask: set the modes
+    # explicitly so no generated secret is group-readable.
+    chmod 600 "$SECRETS/gluetun-control.key" "$SECRETS/gluetun.env" "$SECRETS/gluetun-auth.toml"
 }
 
 # GET a gluetun control route with SAIL's API key.
@@ -93,8 +96,11 @@ recreate_dependants() {
     "${COMPOSE[@]}" up -d --no-deps --force-recreate qbittorrent indexer
 }
 
+# SAIL normally uses the owner's own Jellyfin; the bundled one is opt-in.
 start_jellyfin() {
-    "${COMPOSE[@]}" up -d --no-deps jellyfin
+    if [[ "${SAIL_MEDIA_WITH_JELLYFIN:-0}" == "1" ]]; then
+        "${COMPOSE[@]}" --profile jellyfin up -d --no-deps jellyfin
+    fi
 }
 
 up() {

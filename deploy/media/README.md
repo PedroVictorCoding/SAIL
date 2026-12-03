@@ -1,6 +1,7 @@
 # SAIL Media stack
 
-Jellyfin, qBittorrent and the 1337x indexer for Movies & TV. qBittorrent and the
+qBittorrent and the 1337x indexer behind gluetun for Movies & TV, plus an
+optional bundled Jellyfin (SAIL normally uses the owner's own Jellyfin). qBittorrent and the
 indexer live inside gluetun's network namespace and have no route without the
 ProtonVPN tunnel. SAIL is the only client: browsers and the phone call
 `/api/media`, never these services.
@@ -26,7 +27,7 @@ Everything is on the HDD. Nothing is stored on the root SSD.
 | gluetun control | `127.0.0.1:18000` | `18000` |
 | qBittorrent WebUI | `127.0.0.1:18090` | `18090` |
 | 1337x indexer | `127.0.0.1:18091` | `8000` |
-| Jellyfin | `127.0.0.1:18096` | `8096` |
+| Jellyfin (bundled, optional) | `127.0.0.1:18096` | `8096` |
 
 ## Secrets (before the first `up`)
 
@@ -76,18 +77,36 @@ scripts/media-stack.sh leak-test # prove L1 + L2
 gluetun brings a new namespace. `status` warns when the dependants predate the
 current gluetun.
 
+## Docker on the host
+
+The host uses Ubuntu's `docker.io` package (Compose v2 included). `main` must be
+in the `docker` group; a running VS Code server keeps its old groups, so kill
+and reconnect it after `adduser`.
+
+Docker's data root lives on the HDD (`/etc/docker/daemon.json`:
+`{"data-root": "/srv/sail-data/docker"}`). `/srv/sail-data` has a default ACL
+with no access for "other"; if it is inherited by the data root, every
+container's `/etc/resolv.conf` and `/etc/hosts` come out `640` and non-root
+processes (apt's `_apt`, qBittorrent, Jellyfin) cannot resolve names. Strip it
+once and restart Docker:
+
+```sh
+sudo setfacl -R -b /srv/sail-data/docker && sudo systemctl restart docker
+```
+
 ## First run
 
-1. `scripts/media-stack.sh up` (Docker must be usable by the owner; see the
-   round's prerequisite about the docker group).
-2. Finish Jellyfin's wizard once at `http://127.0.0.1:18096`: create the admin
-   user and add two libraries, `/media/movies` (Movies) and `/media/tv`
-   (Shows).
-3. Add the Jellyfin API key to SAIL's Movies & TV setup card (or save it to
-   `secrets/jellyfin.key`).
-4. Open qBittorrent at `http://127.0.0.1:18090`, set the fixed password and
+1. `scripts/media-stack.sh up` (set `SAIL_MEDIA_VPN_COUNTRY` to pin a country,
+   `SAIL_MEDIA_WITH_JELLYFIN=1` to also start the bundled Jellyfin).
+2. Jellyfin: in SAIL's Movies & TV setup card enter the URL of the owner's
+   Jellyfin (for example `http://127.0.0.1:8096`) and an API key from its
+   Dashboard → API Keys. Its libraries must include
+   `/srv/sail-data/media/library/movies` and `.../tv`. With the bundled
+   Jellyfin, finish its wizard at `http://127.0.0.1:18096` with `/media/movies`
+   and `/media/tv` instead.
+3. Open qBittorrent at `http://127.0.0.1:18090`, set the fixed password and
    save it to `secrets/qbittorrent.key`. Do not change the WebUI port.
-5. In SAIL's Downloads settings, set the seeding limits (default: ratio 1.0 or
+4. In SAIL's Downloads settings, set the seeding limits (default: ratio 1.0 or
    24 h, whichever comes first).
 
 ## Leak test
