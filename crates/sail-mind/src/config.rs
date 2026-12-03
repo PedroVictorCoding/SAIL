@@ -476,16 +476,25 @@ impl LocalModelConfig {
         if self.cache_reuse > 0 {
             args.extend(["--cache-reuse".into(), self.cache_reuse.to_string()]);
         }
-        if self.no_mmap {
-            args.push("--no-mmap".into());
-        }
-        if self.mlock {
-            args.push("--mlock".into());
+        // llama.cpp folded --no-mmap/--mlock into --load-mode (the host's builds since
+        // aa588a3 reject the old flags, so llama-server exited during startup).
+        if let Some(mode) = load_mode(self.no_mmap, self.mlock) {
+            args.extend(["--load-mode".into(), mode.into()]);
         }
         args.extend(self.extra_args.iter().cloned());
         Ok(args)
     }
 }
+/// `SAIL_NO_MMAP` / `SAIL_MLOCK` as llama.cpp's `--load-mode`; `None` keeps its default.
+fn load_mode(no_mmap: bool, mlock: bool) -> Option<&'static str> {
+    match (no_mmap, mlock) {
+        (false, false) => None,
+        (true, false) => Some("none"),
+        (false, true) => Some("mmap+mlock"),
+        (true, true) => Some("mlock"),
+    }
+}
+
 pub fn local_endpoint(endpoint: &str) -> Result<reqwest::Url> {
     let url = reqwest::Url::parse(endpoint)
         .map_err(|e| InferenceError::new(ErrorCode::InvalidConfiguration, e.to_string()))?;

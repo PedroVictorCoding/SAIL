@@ -151,7 +151,11 @@ async fn backend_shutdown_does_not_wait_out_a_stuck_model_start() {
         .await
         .expect("shutdown must not wait for the 60s startup deadline")
         .unwrap();
-    assert!(began.elapsed() < Duration::from_secs(10), "{:?}", began.elapsed());
+    assert!(
+        began.elapsed() < Duration::from_secs(10),
+        "{:?}",
+        began.elapsed()
+    );
     starting.abort();
 }
 #[tokio::test]
