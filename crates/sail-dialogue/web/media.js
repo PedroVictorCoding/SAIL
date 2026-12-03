@@ -126,7 +126,10 @@ async function render() {
           }
         }
       } catch {
-        if (current === generation) updateVpn(null);
+        if (current !== generation) return;
+        // A downloader failure is not a VPN failure: take the badge from /status.
+        const fresh = await request('/status').catch(() => null);
+        if (current === generation) updateVpn(fresh?.vpn ?? null);
       } finally {
         polling = false;
         if (current === generation) schedule();

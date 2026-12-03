@@ -79,19 +79,15 @@ impl QbittorrentClient {
                 "qBittorrent rejected its password; update secrets/qbittorrent.key.".into(),
             ));
         }
-        let cookie = headers
-            .get_all(reqwest::header::SET_COOKIE)
-            .iter()
-            .filter_map(|value| value.to_str().ok())
-            .find_map(|value| {
-                value
-                    .split(';')
-                    .find_map(|part| part.trim().strip_prefix("SID="))
-                    .map(str::to_owned)
-            })
-            .ok_or_else(|| {
-                MediaError::Upstream("qBittorrent did not return a session cookie.".into())
-            })?;
+        let cookie = session_cookie(
+            headers
+                .get_all(reqwest::header::SET_COOKIE)
+                .iter()
+                .filter_map(|value| value.to_str().ok()),
+        )
+        .ok_or_else(|| {
+            MediaError::Upstream("qBittorrent did not return a session cookie.".into())
+        })?;
         if let Ok(mut cached) = self.cookie.lock() {
             *cached = Some(cookie.clone());
         }
@@ -125,7 +121,7 @@ impl QbittorrentClient {
                 .http
                 .request(method.clone(), url)
                 .header("referer", self.referer())
-                .header("cookie", format!("SID={cookie}"));
+                .header("cookie", cookie);
             if let Some(content_type) = content_type {
                 request = request.header("content-type", content_type);
             }
@@ -133,7 +129,12 @@ impl QbittorrentClient {
                 request = request.body(body);
             }
             let response = request.send().await.map_err(request_error)?;
-            if response.status() == reqwest::StatusCode::FORBIDDEN && attempt == 0 {
+            // An expired session is 403 on qBittorrent 4 and 401 on 5: log in again once.
+            let expired = matches!(
+                response.status(),
+                reqwest::StatusCode::FORBIDDEN | reqwest::StatusCode::UNAUTHORIZED
+            );
+            if expired && attempt == 0 {
                 if let Ok(mut cached) = self.cookie.lock() {
                     *cached = None;
                 }
@@ -400,6 +401,17 @@ impl QbittorrentClient {
 /// gluetun's VPN interface; compose pins `VPN_INTERFACE=tun0` to match.
 const TUNNEL_INTERFACE: &str = "tun0";
 
+/// The session cookie from a login response, as `name=value` ready to send back.
+/// qBittorrent 4 calls it `SID`; 5.x names it after the WebUI port (`QBT_SID_18090`).
+fn session_cookie<'a>(set_cookies: impl Iterator<Item = &'a str>) -> Option<String> {
+    set_cookies.into_iter().find_map(|value| {
+        let pair = value.split(';').next()?.trim();
+        let (name, cookie) = pair.split_once('=')?;
+        let is_session = name == "SID" || name.starts_with("QBT_SID");
+        (is_session && !cookie.is_empty()).then(|| pair.to_owned())
+    })
+}
+
 fn form(fields: &[(&str, &str)]) -> Vec<u8> {
     let mut pairs = url::form_urlencoded::Serializer::new(String::new());
     for (key, value) in fields {
@@ -519,5 +531,31 @@ fn safe_component(name: &str) -> String {
         "Untitled".to_owned()
     } else {
         cleaned
+    }
+}
+
+#[cfg(test)]
+mod session_tests {
+    use super::session_cookie;
+
+    #[test]
+    fn reads_qbittorrent_4_and_5_session_cookies() {
+        assert_eq!(
+            session_cookie(["SID=abc; HttpOnly; path=/"].into_iter()).as_deref(),
+            Some("SID=abc")
+        );
+        assert_eq!(
+            session_cookie(
+                [
+                    "other=1; path=/",
+                    "QBT_SID_18090=gs+t/U3g=; HttpOnly; SameSite=Lax; path=/",
+                ]
+                .into_iter()
+            )
+            .as_deref(),
+            Some("QBT_SID_18090=gs+t/U3g=")
+        );
+        assert_eq!(session_cookie(["SID=; path=/"].into_iter()), None);
+        assert_eq!(session_cookie(["theme=dark"].into_iter()), None);
     }
 }

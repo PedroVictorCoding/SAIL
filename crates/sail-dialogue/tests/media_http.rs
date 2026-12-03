@@ -274,15 +274,39 @@ fn qbittorrent_app(state: Arc<QbtState>) -> Router {
         .route("/api/v2/torrents/delete", post(ok))
         .route("/api/v2/app/preferences", get(preferences))
         .route("/api/v2/app/setPreferences", post(set_preferences))
+        .layer(axum::middleware::from_fn(qbt_session))
         .with_state(state)
 }
 
+/// qBittorrent 5.3: 204 with a port-named session cookie; a wrong password is 401.
 async fn login(body: Bytes) -> Response {
     let body = String::from_utf8_lossy(&body);
     if body.contains("password=fake-qbt-pass") || body.contains("fake-qbt-pass") {
-        ([(header::SET_COOKIE, "SID=abc; Path=/; HttpOnly")], "Ok.").into_response()
+        (
+            StatusCode::NO_CONTENT,
+            [(
+                header::SET_COOKIE,
+                "QBT_SID_18090=abc+/def=; HttpOnly; SameSite=Lax; path=/",
+            )],
+        )
+            .into_response()
     } else {
-        "Fails.".into_response()
+        StatusCode::UNAUTHORIZED.into_response()
+    }
+}
+
+/// Every API call except login needs the session cookie, like the real WebUI.
+async fn qbt_session(request: Request<Body>, next: axum::middleware::Next) -> Response {
+    let login = request.uri().path().ends_with("/auth/login");
+    let has_session = request
+        .headers()
+        .get(header::COOKIE)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|value| value.contains("QBT_SID_18090=abc+/def="));
+    if login || has_session {
+        next.run(request).await
+    } else {
+        StatusCode::UNAUTHORIZED.into_response()
     }
 }
 
