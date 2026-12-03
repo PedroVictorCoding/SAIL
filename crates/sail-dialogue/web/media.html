@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-sail-backdrop="library">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Movies &amp; TV · SAIL</title>
+    <link rel="stylesheet" href="/tokens.css">
+    <link rel="stylesheet" href="/ambient-backdrop.css">
+    <link rel="stylesheet" href="/media.css">
+    <script defer src="/vendor/paper-shaders.js"></script>
+    <script defer src="/ambient-backdrop.js"></script>
+    <script type="module" src="/media.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="/" target="_top" class="brand">SAIL</a>
+      <h1>Movies &amp; TV</h1>
+      <span id="vpn" role="status">Checking VPN…</span>
+      <nav aria-label="Movies and TV views">
+        <a href="#home">Home</a>
+        <a href="#movies">Movies</a>
+        <a href="#shows">Shows</a>
+        <a href="#get">Get</a>
+        <a href="#downloads">Downloads</a>
+      </nav>
+    </header>
+    <main>
+      <div id="setup"></div>
+      <div id="notice" role="status"></div>
+      <section id="view" aria-labelledby="heading"></section>
+    </main>
+  </body>
+</html>

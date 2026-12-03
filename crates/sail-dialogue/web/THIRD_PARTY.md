@@ -20,3 +20,7 @@ Source: https://github.com/paper-design/shaders.
 @ybouane/liquidglass 1.0.3 (MIT), which bundles html-to-image (MIT). Both notices are
 in `vendor/liquidglass/LICENSE`. Source: https://github.com/ybouane/liquidglass.
 It is loaded on demand only in the expressive ambient mode on desktop.
+
+Movies & TV loads the local hls.js 1.6.13 browser distribution for HLS playback.
+The [upstream release](https://github.com/video-dev/hls.js/tree/v1.6.13) is
+distributed under Apache-2.0. See [the bundled licence](vendor/hls/LICENSE).
