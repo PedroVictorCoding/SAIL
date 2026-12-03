@@ -37,7 +37,7 @@ Android Media3  ─┼─▶ SAIL /api/media ─────┤ gluetun (ProtonV
                  │   stream tickets,      │   └─ 1337x API    127.0.0.1:18091         │
                  │   HLS rewrite proxy    │ control server    127.0.0.1:18000 (key)   │
                  │        └─────────────▶ └───────────────────────────────────────────┘
-                 │                        Jellyfin 127.0.0.1:18096 (/dev/dri)
+                 │                        owner's Jellyfin (or bundled, 127.0.0.1:18096)
 /srv/sail-data/media/{library/movies, library/tv, incomplete, config, secrets, state.json}
 ```
 
@@ -60,10 +60,10 @@ Android Media3  ─┼─▶ SAIL /api/media ─────┤ gluetun (ProtonV
 
 ## 6. Owner setup
 
-1. **Docker access.** Run `sudo addgroup --system docker; sudo adduser main docker; sudo snap disable docker; sudo snap enable docker`, then log in again.
+1. **Docker access.** Docker is Ubuntu's `docker.io` package, with its data root on the HDD. `main` must be in the `docker` group; reconnect the VS Code server afterwards. Strip the inherited ACL from the data root (see `deploy/media/README.md` → Docker on the host).
 2. **Proton VPN** (a paid plan). Create a WireGuard config on a P2P server with NAT-PMP on, and save its private key to `/srv/sail-data/media/secrets/protonvpn.key` (0600).
 3. Start the stack with `scripts/media-stack.sh up`. Set `SAIL_MEDIA_VPN_COUNTRY=<country>` to pin a server country.
-4. **Jellyfin.** Finish the wizard once, with the libraries `/media/movies` and `/media/tv`. Then create an API key and paste it into SAIL's Movies & TV setup card.
+4. **Jellyfin.** SAIL uses the owner's own Jellyfin: enter its URL and an API key in SAIL's Movies & TV setup card. The bundled one is opt-in (`SAIL_MEDIA_WITH_JELLYFIN=1`).
 5. **qBittorrent.** Set a fixed WebUI password and save it to `secrets/qbittorrent.key`.
 6. Run `scripts/media-stack.sh leak-test`. It must print `LEAK TEST PASSED` before the first real download.
 
