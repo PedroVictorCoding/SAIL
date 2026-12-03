@@ -197,7 +197,7 @@ data class NightShiftSettings(
     @SerialName("window_start_hour") val windowStartHour: Int = 1,
     @SerialName("window_end_hour") val windowEndHour: Int = 7,
     @SerialName("max_items") val maxItems: Int = 5,
-    @SerialName("include_forge_ready_issues") val includeForgeReadyIssues: Boolean = true,
+    @SerialName("include_forge_ready_issues") val includeForgeReadyIssues: Boolean = false,
     @SerialName("use_mesh") val useMesh: Boolean = true,
     @SerialName("use_heavy") val useHeavy: Boolean = true,
     @SerialName("fallback_to_host") val fallbackToHost: Boolean = true,
