@@ -1,0 +1,22 @@
+{
+  "jellyfin": {
+    "state": "ok",
+    "detail": null
+  },
+  "downloader": {
+    "state": "ok",
+    "detail": null
+  },
+  "indexer": {
+    "state": "ok",
+    "detail": null
+  },
+  "vpn": {
+    "state": "down",
+    "public_ip": null,
+    "country": null,
+    "server": null,
+    "port_forwarded": null,
+    "checked_at": "2026-11-27T12:00:00Z"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "jellyfin": {
+    "state": "ok",
+    "detail": null
+  },
+  "downloader": {
+    "state": "ok",
+    "detail": null
+  },
+  "indexer": {
+    "state": "ok",
+    "detail": null
+  },
+  "vpn": {
+    "state": "connected",
+    "public_ip": "185.159.157.10",
+    "country": "Netherlands",
+    "server": "nl-12.protonvpn.net",
+    "port_forwarded": 51413,
+    "checked_at": "2026-11-27T12:00:00Z"
+  }
+}

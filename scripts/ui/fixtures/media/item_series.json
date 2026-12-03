@@ -1,0 +1,173 @@
+{
+  "id": "ser-1",
+  "kind": "series",
+  "title": "The Workshop",
+  "year": 2021,
+  "overview": "Six makers share a converted warehouse, a stubborn lathe and one deadline a week.",
+  "runtime_s": 2880,
+  "genres": [
+    "Documentary",
+    "Reality"
+  ],
+  "rating": 8.2,
+  "poster": "/api/media/images/ser-1?type=poster&w=300",
+  "backdrop": "/api/media/images/ser-1?type=backdrop&w=1280",
+  "progress": null,
+  "added_at": "2026-11-18T09:00:00Z",
+  "series_id": null,
+  "season": null,
+  "episode": null,
+  "audio": [
+    {
+      "index": 1,
+      "label": "English AAC 2.0",
+      "lang": "eng",
+      "default": true
+    }
+  ],
+  "subtitles": [
+    {
+      "index": 2,
+      "label": "English",
+      "lang": "eng",
+      "default": false
+    }
+  ],
+  "seasons": [
+    {
+      "number": 1,
+      "title": "Season 1",
+      "episodes": [
+        {
+          "id": "ep-1-1",
+          "kind": "episode",
+          "title": "The Lathe",
+          "year": 2021,
+          "overview": "The makers take on a job that is bigger than the bench.",
+          "runtime_s": 2880,
+          "genres": [
+            "Documentary",
+            "Reality"
+          ],
+          "rating": 7.9,
+          "poster": "/api/media/images/ep-1-1?type=poster&w=300",
+          "backdrop": "/api/media/images/ep-1-1?type=backdrop&w=1280",
+          "progress": null,
+          "added_at": "2026-11-11T09:00:00Z",
+          "series_id": "ser-1",
+          "season": 1,
+          "episode": 1
+        },
+        {
+          "id": "ep-1-2",
+          "kind": "episode",
+          "title": "Measure Twice",
+          "year": 2021,
+          "overview": "The makers take on a job that is bigger than the bench.",
+          "runtime_s": 2880,
+          "genres": [
+            "Documentary",
+            "Reality"
+          ],
+          "rating": 7.9,
+          "poster": "/api/media/images/ep-1-2?type=poster&w=300",
+          "backdrop": "/api/media/images/ep-1-2?type=backdrop&w=1280",
+          "progress": {
+            "position_s": 300,
+            "played": false
+          },
+          "added_at": "2026-11-11T09:00:00Z",
+          "series_id": "ser-1",
+          "season": 1,
+          "episode": 2
+        },
+        {
+          "id": "ep-1-3",
+          "kind": "episode",
+          "title": "Finish Coat",
+          "year": 2021,
+          "overview": "The makers take on a job that is bigger than the bench.",
+          "runtime_s": 2880,
+          "genres": [
+            "Documentary",
+            "Reality"
+          ],
+          "rating": 7.9,
+          "poster": "/api/media/images/ep-1-3?type=poster&w=300",
+          "backdrop": "/api/media/images/ep-1-3?type=backdrop&w=1280",
+          "progress": null,
+          "added_at": "2026-11-11T09:00:00Z",
+          "series_id": "ser-1",
+          "season": 1,
+          "episode": 3
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Season 2",
+      "episodes": [
+        {
+          "id": "ep-2-1",
+          "kind": "episode",
+          "title": "New Bench",
+          "year": 2021,
+          "overview": "The makers take on a job that is bigger than the bench.",
+          "runtime_s": 2880,
+          "genres": [
+            "Documentary",
+            "Reality"
+          ],
+          "rating": 7.9,
+          "poster": "/api/media/images/ep-2-1?type=poster&w=300",
+          "backdrop": "/api/media/images/ep-2-1?type=backdrop&w=1280",
+          "progress": null,
+          "added_at": "2026-11-12T09:00:00Z",
+          "series_id": "ser-1",
+          "season": 2,
+          "episode": 1
+        },
+        {
+          "id": "ep-2-2",
+          "kind": "episode",
+          "title": "The Commission",
+          "year": 2021,
+          "overview": "The makers take on a job that is bigger than the bench.",
+          "runtime_s": 2880,
+          "genres": [
+            "Documentary",
+            "Reality"
+          ],
+          "rating": 7.9,
+          "poster": "/api/media/images/ep-2-2?type=poster&w=300",
+          "backdrop": "/api/media/images/ep-2-2?type=backdrop&w=1280",
+          "progress": null,
+          "added_at": "2026-11-12T09:00:00Z",
+          "series_id": "ser-1",
+          "season": 2,
+          "episode": 2
+        },
+        {
+          "id": "ep-2-3",
+          "kind": "episode",
+          "title": "Open Day",
+          "year": 2021,
+          "overview": "The makers take on a job that is bigger than the bench.",
+          "runtime_s": 2880,
+          "genres": [
+            "Documentary",
+            "Reality"
+          ],
+          "rating": 7.9,
+          "poster": "/api/media/images/ep-2-3?type=poster&w=300",
+          "backdrop": "/api/media/images/ep-2-3?type=backdrop&w=1280",
+          "progress": null,
+          "added_at": "2026-11-12T09:00:00Z",
+          "series_id": "ser-1",
+          "season": 2,
+          "episode": 3
+        }
+      ]
+    }
+  ]
+}

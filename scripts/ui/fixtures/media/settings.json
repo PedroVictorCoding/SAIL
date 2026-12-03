@@ -1,0 +1,7 @@
+{
+  "jellyfin_url": "http://127.0.0.1:18096",
+  "jellyfin_key_set": true,
+  "seed_ratio_limit": 1.0,
+  "seed_time_limit_h": 24,
+  "max_active": 3
+}

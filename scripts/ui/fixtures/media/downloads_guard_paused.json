@@ -1,0 +1,45 @@
+{
+  "downloads": [
+    {
+      "id": "e5f60718293a4b5c",
+      "name": "Cosmos Laundromat 2015 1080p",
+      "kind": "movie",
+      "state": "guard_paused",
+      "progress": 0.05,
+      "size_bytes": 912680550,
+      "down_bps": 0,
+      "up_bps": 0,
+      "eta_s": null,
+      "peers": 0,
+      "ratio": 0.0,
+      "added_at": "2026-11-26T19:30:00Z",
+      "error": null,
+      "library_item_id": null
+    },
+    {
+      "id": "b2c3d4e5f6071829",
+      "name": "Big Buck Bunny 2008 1080p BluRay",
+      "kind": "movie",
+      "state": "guard_paused",
+      "progress": 0.42,
+      "size_bytes": 1503238554,
+      "down_bps": 0,
+      "up_bps": 84000,
+      "eta_s": null,
+      "peers": 14,
+      "ratio": 0.1,
+      "added_at": "2026-11-27T11:20:00Z",
+      "error": null,
+      "library_item_id": null
+    }
+  ],
+  "vpn": {
+    "state": "down",
+    "public_ip": null,
+    "country": null,
+    "server": null,
+    "port_forwarded": null,
+    "checked_at": "2026-11-27T12:00:00Z"
+  },
+  "guard": "paused"
+}
